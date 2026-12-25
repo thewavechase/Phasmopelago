@@ -18,8 +18,10 @@
 2. Download the APWorld above. In the Archipelago Launcher, choose **Install APWorld**, select the downloaded file, and restart the launcher. Alternatively, place the file in the installation's `custom_worlds` folder. **Keep its exact filename**, `phasmophobia_manual.apworld`.
 3. Open **Options Creator** in the Launcher. Choose **Phasmophobia (Manual)**, set your player slot name, customize any options, and export your YAML. If using the example YAML, change its slot name before generating.
 4. Put the YAML in the host's `Players` folder, alongside other players' YAMLs if playing a multiworld. Generate locally with Archipelago's **Generate** tool, then host the generated room.
-5. Open the dedicated **Phasmophobia (Manual)** client from the Launcher. Enter the server address, port, and your slot name; the exact game ID is `Phasmophobia (Manual)`.
-6. Check your starting inventory for your map, then complete real investigations and claim their earned checks.
+5. On the hosted room page, download the **patch file (`.apmanual`)** for your Phasmophobia player slot.
+6. Drag and drop the downloaded `.apmanual` file into the **Archipelago Launcher** window to install the Manual Client. Follow any installation prompts, then close the Launcher completely and relaunch it so the client appears.
+7. Open the dedicated **Phasmophobia (Manual)** client from the Launcher. Enter the server address, port, and your slot name; the exact game ID is `Phasmophobia (Manual)`.
+8. Check your starting inventory for your map, then complete real investigations and claim their earned checks.
 
 If replacing an older APWorld, remove the earlier copy first. Start a **new** seed if changing APWorld versions or options. Due to the custom game ID, use the bundled dedicated client rather than another Manual world's client.
 
