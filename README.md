@@ -88,7 +88,7 @@ The resulting `phasmophobia_manual.apworld` can be installed directly. Use the s
 
 ## Credits and license
 
-- **Chase** — Phasmophobia Manual design, configuration and player testing.
+- **thewavechase** — Phasmophobia Manual design, configuration and player testing.
 - **[Manual for Archipelago](https://github.com/ManualForArchipelago/Manual)** — original MIT-licensed APWorld template and Manual client; thanks to Fuzzy and all Manual contributors.
 - **[Archipelago](https://github.com/ArchipelagoMW/Archipelago)** — multiworld randomizer framework.
 - **Kinetic Games** — developer of Phasmophobia.
