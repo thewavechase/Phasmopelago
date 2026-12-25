@@ -10,7 +10,6 @@ Default player slot: PhasmoPlayer (change this in Options Creator)
 - Maps required for victory: 17.
 - Restricted maps: enabled.
 - Ghost discovery, media, perfect investigation, optional objective, and cursed object checks: enabled.
-- DeathLink: disabled.
 - Ghost Goo is harmless filler. No equipment mastery or Training checks.
 
 ## Change your options
@@ -47,15 +46,14 @@ Equipment randomization:
 - Default victory requires all 17 map trophies on Nightmare. Other check groups give items for the multiworld; they are not directly required for victory.
 - Claim Master Investigator after earning the required number of trophies. The Manual client cannot read actual Phasmophobia contract results or enforce honest play; record real completed investigations only.
 
-## DeathLink
-- Off by default. If enabled, the Manual client exposes its DeathLink button. Report deaths manually and honor received DeathLinks according to the room's rules; Phasmophobia itself is not automatically modified.
-
 ## Installation / new seed
 1. Close Archipelago Launcher and replace the previous phasmophobia_manual.apworld in custom_worlds. Remove any older copy of this integration (manual_phasmophobia_chase.apworld, if present). Keep the exact filename phasmophobia_manual.apworld; it matches the package folder.
 2. Open Launcher. Use Options Creator to choose Phasmophobia (Manual) and export your own YAML, or use Phasmophobia_Manual.yaml in the Players folder.
-3. Generate a NEW multiworld. Do not reuse pre-update seeds: location and item data have changed.
-4. Host the generated room. Open the dedicated Phasmophobia (Manual) launcher entry, enter the server and your chosen slot name. If opening a .apmanual file launches a different Manual Client version, use the dedicated launcher entry.
-5. Use the received Map Access item to find your starting map. Check your chosen equipment setting before investigating.
+3. Generate a NEW multiworld with the freshly exported YAML. Do not reuse old seeds when switching APWorld versions or settings.
+4. Host the generated room. On its room page, download the patch file (.apmanual) for your Phasmophobia slot.
+5. Drag the .apmanual file into the Archipelago Launcher window to install the Manual Client. Follow any installation prompts, close the Launcher completely, and relaunch it so the client appears.
+6. Open the dedicated Phasmophobia (Manual) launcher entry and enter the server and your chosen slot name. If opening a .apmanual file launches a different Manual Client version, use the dedicated launcher entry.
+7. Use the received Map Access item to find your starting map. Check your chosen equipment setting before investigating.
 
 ## Validation
 The bundle passes the original Manual data validator, Python syntax checks and independent tests of item pools, starting equipment, check availability, gear requirements and trophy logic for all 2,880 combinations of the starting-map, equipment, difficulty, restricted-map and five check-group options, with every possible requested map total. Testing used the bundled rule functions with a stand-in Archipelago runtime. The author has also successfully played the customized APWorld in Archipelago; additional versions and multiplayer configurations have not been comprehensively tested.

@@ -39,7 +39,6 @@ If replacing an older APWorld, remove the earlier copy first. Start a **new** se
 | Perfect investigations | Enabled |
 | Optional objectives | Enabled |
 | Cursed object checks | Enabled |
-| DeathLink | Disabled |
 
 All settings above can be adjusted in Options Creator; choose any victory difficulty from Amateur through Insanity and 1–17 enabled map wins. With restricted variants disabled, the maximum effective goal is 13 maps. **No equipment mastery or tier-upgrade checks are required.** Use any tier already available to your account once its equipment type is unlocked.
 
@@ -70,7 +69,6 @@ Use each cursed possession at least once on any unlocked map: Haunted Mirror, Mu
 - The starter evidence gear is available in the default mode. Optional gear becomes available when its item is received.
 - Check off locations only after completing the relevant action or confirming the contract results. Wins require correct identification and survival on the selected difficulty.
 - Ghost Goo has no gameplay effect, and Phasmophobia's own account level, money and equipment tiers still apply.
-- DeathLink is manual when enabled. Report deaths and honor received DeathLinks according to your room's rules.
 
 See [RULES.md](./RULES.md) for the complete rules.
 

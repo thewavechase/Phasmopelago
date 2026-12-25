@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — Manual-only options cleanup
+
+- Removed DeathLink from the available options and sample YAML. New rooms no longer activate DeathLink.
+- Updated the installation guide, project credits, and copyright notice.
+- All other gameplay settings, checks, unlocks, and victory requirements are unchanged.
+- Replace the APWorld and export a fresh YAML for new rooms.
+
 ## 1.0.0 — Initial public release
 
 - 17 map unlocks, including four restricted variants, with configurable starting maps.
