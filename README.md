@@ -89,6 +89,7 @@ The resulting `phasmophobia_manual.apworld` can be installed directly. Use the s
 ## Credits and license
 
 - **thewavechase** — Phasmophobia Manual design, configuration and player testing.
+- **ChatGPT (OpenAI)** — AI assistance with APWorld implementation, logic, configuration, debugging, and documentation. The project was directed and playtested by thewavechase.
 - **[Manual for Archipelago](https://github.com/ManualForArchipelago/Manual)** — original MIT-licensed APWorld template and Manual client; thanks to Fuzzy and all Manual contributors.
 - **[Archipelago](https://github.com/ArchipelagoMW/Archipelago)** — multiworld randomizer framework.
 - **Kinetic Games** — developer of Phasmophobia.
