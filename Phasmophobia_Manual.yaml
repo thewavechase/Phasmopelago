@@ -1,0 +1,17 @@
+name: PhasmoPlayer
+description: Phasmophobia Manual - customizable investigation progression
+game: Phasmophobia (Manual)
+Phasmophobia (Manual):
+  progression_balancing: 50
+  accessibility: items
+  starting_map: random_small
+  equipment_randomization: optional
+  victory_difficulty: nightmare
+  maps_required: 17
+  restricted_maps: true
+  ghost_discovery_checks: true
+  media_checks: true
+  perfect_investigation_checks: true
+  optional_objective_checks: true
+  cursed_object_checks: true
+  death_link: false

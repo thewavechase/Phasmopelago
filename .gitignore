@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+output/
+Players/
+*.apmanual
+.DS_Store
+Thumbs.db

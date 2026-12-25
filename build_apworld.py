@@ -1,0 +1,32 @@
+"""Build the self-contained APWorld archive from the open-source world package."""
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+import json
+
+ROOT = Path(__file__).resolve().parent
+PACKAGE = ROOT / "phasmophobia_manual"
+OUTPUT = ROOT / "phasmophobia_manual.apworld"
+
+def main():
+    if not (PACKAGE / "__init__.py").is_file():
+        raise SystemExit("Missing source package.")
+    files = sorted(
+        p for p in PACKAGE.rglob("*") if p.is_file()
+        and "__pycache__" not in p.parts and p.suffix not in {".pyc", ".pyo"}
+    )
+    for path in files:
+        if path.suffix == ".py":
+            compile(path.read_bytes(), str(path), "exec")
+        elif path.suffix == ".json":
+            json.loads(path.read_text(encoding="utf-8"))
+    with ZipFile(OUTPUT, "w", ZIP_DEFLATED) as archive:
+        for path in files:
+            archive.write(path, path.relative_to(ROOT).as_posix())
+    with ZipFile(OUTPUT) as archive:
+        if archive.testzip() is not None:
+            raise SystemExit("Archive CRC verification failed.")
+        assert all(n.startswith("phasmophobia_manual/") for n in archive.namelist())
+    print(f"Built {OUTPUT.name} ({OUTPUT.stat().st_size:,} bytes).")
+
+if __name__ == "__main__":
+    main()
