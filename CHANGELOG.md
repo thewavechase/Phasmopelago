@@ -1,5 +1,88 @@
 # Changelog
 
+## 1.7.2 — Refined shop prices
+
+- Adjusts default prices to Map 6, Equipment 4, Soul 8, Progressive Difficulty 6, and Multiworld Item 4 Phasmocoin.
+- Keeps v1.7.1’s multiplayer-first stock selection, ordinary progression restrictions, and full-budget affordability proof. Smaller shops remain legal.
+- The change avoids making purchases too inexpensive while retaining both or all three configured multiplayer listings in the tested default two- through five-player Soul seeds.
+- Customized YAML prices remain respected; use the new values when generating a new seed.
+
+## 1.7.1 — Shop balance hotfix
+
+- Lowers default prices: Map 5, Equipment 3, Soul 6, Progressive Difficulty 5, Multiworld Item 3 Phasmocoin. Customized prices are still respected.
+- Prioritizes configured multiworld listings when allocating the safe shop budget, followed by special unlocks, optional equipment and larger maps. A Soul no longer crowds out affordable multiworld slots.
+- Retains the full-stock budget and RNG-protection checks, real shop rewards, and fallback behavior. Default two-player Souls seeds tested with 5–7 offers and both configured multiworld listings. Targeted 3–5 player simulations also kept all requested two or three multiworld listings, with 5–7 total offers.
+- Existing YAMLs that explicitly list the old prices must be updated to use the new defaults. New seed required.
+
+## 1.7.0 — Randomized media objectives
+
+- Every enabled map rolls exactly one specific photo, video and sound capture at generation; only one recorded subject of each type is needed.
+- Catalog of 69 media subjects, including the opt-in teammate-death captures, with map-specific eligibility and evidence equipment requirements.
+- Rare, ghost-specific and cursed-possession media stay filler-only (including extra Soul copies); ordinary captures can hold progression. Common captures are weighted 3:1 and each map gets at least one common task.
+- Exact rolls persist for tracker replay. Earlier names and existing item/location IDs are preserved; old tracker replays keep their original generic media checks.
+- New seed required. Seasonal and custom-mode-only media are intentionally omitted.
+
+## 1.6.0 — Extra Souls
+
+- Adds Extra Souls (0–50, default 10), effective only in Souls mode.
+- Extra copies have the same Soul name and ID and count equally in the client, but are classified as filler so RNG checks may reward them; required Soul copies remain protected.
+- Extra Souls replace spare Phasmocoin after reserving the complete shop budget and fallback coins. The goal target, shop prices and stock selection stay unchanged. Tight pools safely cap extra copies.
+- Native AP progression logic still proves victory without collecting RNG checks or extra copies.
+- New seed required; prior tracker replays keep their original item pool.
+
+## 1.5.0 — Optional RNG checks
+
+- All 30 ghost discoveries and seven cursed possession checks remain playable but use native AP exclusion rules and a hard progression/useful item restriction, for every recipient.
+- Required shop currency, Souls, map and equipment unlocks, difficulty upgrades and foreign progression go elsewhere; spare Phasmocoin and foreign filler/traps may still be awarded.
+- Shop affordability, logical starting equipment, Soul capacity and small-pool overflow now reserve non-RNG placement space. Existing default prices, options and victory modes are unchanged.
+- Validated 1,612 varied configurations with a progression route that does not collect RNG checks.
+- New seed required. Old room tracker replays retain their earlier check rules.
+
+## 1.4.0 — Always-open multiplayer shop
+
+- Shop is open from the beginning; all new listings are purchasable once affordable. No map or difficulty milestone.
+- Reserve up to three existing regular shop listings for items of other players (default two in multiplayer, zero in solo). Exact item and recipient are visible. Normal AP fill handles cross-world placement. A harmless local filler coin is a free fallback.
+- Adds configurable other-player item price and count; retains the regular seven-listing cap, actual local unlock items and late local map/equipment selection.
+- Fixed check buttons and shop sends on set-based Archipelago clients with a separate deduplicated outbox. Server receipts confirm local and cross-player checks.
+- Tight-pool affordability proof reserves slots for all remaining objective gear, including checks needing a stocked tool.
+- New seed required for multiplayer shop changes.
+
+## 1.3.1 — Client-only hotfix
+
+- Fixed clicking normal Manual checks and shop buttons when Archipelago stores checked locations as a set. Generation data and IDs are unchanged; existing v1.3.0 rooms can continue using the hotfixed client.
+
+## 1.3.0 — Unique late-game shop progression
+
+- Stocked maps, equipment, Souls and progressive difficulty are the actual original items, not bonus copies. Each normal slot freed by a shop purchase adds one Phasmocoin.
+- Shop stocks only non-small maps and later optional gear; small maps, starter gear, Photo Camera and Sound Recorder stay in normal progression.
+- Purchases require an ordinary progression milestone, normally two additional map unlocks. One ordinary map key is requested as a local early item. Difficulty purchases require Professional first.
+- Shop selection proves the full-stock coin budget and prior milestones are achievable without purchasing any of its stock; purchases can now be required.
+- Preserves two victory goals, Nightmare default, configurable prices, optional difficulty and objective gating.
+- Requires a new seed and the updated dedicated client.
+
+## 1.2.0 — Phasmocoin Shop, Souls and difficulty unlocks
+
+- Renamed Ghost Goo to Phasmocoin and added a visible, seed-randomized shop with permanent server-recorded purchases.
+- Shop offers extra map and equipment unlocks, occasional Souls and Progressive Difficulty; costs are configurable.
+- Removed the Ghost Discoveries and Successful Investigations victory goals while preserving ordinary ghost checks.
+- Added Souls victory (1–50 items, default 15; adjusted in very small pools).
+- Restored Nightmare as the default map-win difficulty; six distinct wins remain required.
+- Optional four-item Progressive Difficulty track from Amateur to Insanity.
+- Preserved objective equipment gating; strengthened tight-pool generation against circular gear dependencies.
+- Verified affordability, purchase-free logic, stage gating, and wallet receipt accounting with the included regression harness.
+- Requires new seed generation and the bundled dedicated client.
+
+## 1.1.0 — Faster investigations and more victory goals
+
+- Randomized map pool size and configurable 1–5 starting maps.
+- Configurable 0–14 starting optional equipment unlocks.
+- Three goal modes: distinct map wins, distinct ghost discoveries, and successful investigations (repeat maps allowed).
+- All-three optional objective and perfect investigation checks now require the relevant randomized objective gear; existing one/all-three checks are retained.
+- New defaults: 10-map pool, 2 starting maps, 3 starting optional tools, 6 distinct Professional map wins, perfect investigations off.
+- 117 default checks (107 randomized and 10 fixed trophies); Ghost Goo remains the sole filler.
+- Preserves removal of DeathLink and updates the client goal label and documentation.
+- Requires new seed generation.
+
 ## 1.0.0 — Updated original release
 
 - Removed DeathLink from the available options and sample YAML. New rooms no longer activate DeathLink.
