@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.3 — Solo shop fill hotfix
+
+- Fixes seed-dependent solo restrictive-fill failures (including default Souls mode) caused by the whole-shop currency threshold and dependent map/equipment unlocks.
+- After AP plando and early-item distribution, the solo fill hook reserves a seed-randomized, actually reachable route to the full shop budget using existing progression items and existing reliable checks. All remaining items use the normal AP fill.
+- No starting items, extra currency, shop price/stock changes, goal changes or item/location ID changes. Multiplayer placement is unchanged.
+- Native AP restrictive-fill regression reproduced 5 failures in 30 baseline default solo Souls seeds; the fixed route passed 200 default solo Souls seeds and 180 varied solo seeds with the real AP Fill and CollectionState engine in an isolated harness. 160 representative 2–5-player native-fill tests also passed with two or three configured multiworld offers. Full Launcher generation should still be playtested.
+- Existing YAMLs remain compatible; regenerate failed seeds with the new APWorld.
+
 ## 1.7.2 — Refined shop prices
 
 - Adjusts default prices to Map 6, Equipment 4, Soul 8, Progressive Difficulty 6, and Multiworld Item 4 Phasmocoin.

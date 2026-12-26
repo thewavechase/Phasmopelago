@@ -4,7 +4,7 @@
 
 > This is a **Manual** integration, not an in-game mod. Checks and unlock restrictions are tracked by the Manual client and followed by the player. It does not read or modify Phasmophobia's game files.
 
-## Download — v1.7.2
+## Download — v1.7.3
 
 - **[Download phasmophobia_manual.apworld](./phasmophobia_manual.apworld?raw=true)** — ready-to-install integration.
 - [Example player YAML](./Phasmophobia_Manual.yaml?raw=true) — optional; all default settings are included.
@@ -25,7 +25,7 @@
 
 If replacing an older APWorld, remove the earlier copy first. Start a **new** seed if changing APWorld versions or options. Due to the custom game ID, use the bundled dedicated client rather than another Manual world's client.
 
-## Default settings (v1.7.2)
+## Default settings (v1.7.3)
 
 | Option | Default |
 | --- | --- |
@@ -53,7 +53,7 @@ All settings are adjustable in Options Creator. Choose 1–17 eligible maps, 1�
 
 **Progressive Difficulty** is optional: begin at Amateur and unlock Intermediate, Professional, Nightmare and Insanity with successive Progressive Difficulty items. When disabled, all normal difficulties are available as usual.
 
-**Phasmocoin Shop:** trade Phasmocoin for visible, randomly selected permanent unlocks, with one-time purchase receipts recorded on the server. It is open from the start with no progression milestone. Default prices: maps 6, equipment 4, Souls 8, difficulty 6 and other-player items 4. Up to 3 larger maps and 4 later optional equipment listings; in multiplayer, up to 2 of the regular listings instead roll other players' real items through Archipelago's main fill (configurable 0–3). The generator prioritizes these multiplayer listings before Souls, equipment and maps when allocating the safe shop budget. The shop shows their recipient and sends each purchase to its owner; a local filler coin is a free fallback if necessary. Souls and Progressive Difficulty are occasional extra offers when their options are enabled. Purchases can be mandatory. Generation reserves sufficient affordable currency outside RNG checks and reduces the number of offers when necessary. v1.7.2 balances the default prices between earlier expensive stock and v1.7.1’s lower prices, retaining wider shop stock while keeping purchases meaningful. Customized prices are respected. Use the updated example YAML or re-export/reset the affected price options; an existing YAML with old prices will keep those prices. See [the rules](./RULES.md#phasmocoin-shop).
+**Phasmocoin Shop:** trade Phasmocoin for visible, randomly selected permanent unlocks, with one-time purchase receipts recorded on the server. It is open from the start with no progression milestone. Default prices: maps 6, equipment 4, Souls 8, difficulty 6 and other-player items 4. Up to 3 larger maps and 4 later optional equipment listings; in multiplayer, up to 2 of the regular listings instead roll other players' real items through Archipelago's main fill (configurable 0–3). The generator prioritizes these multiplayer listings before Souls, equipment and maps when allocating the safe shop budget. The shop shows their recipient and sends each purchase to its owner; a local filler coin is a free fallback if necessary. Souls and Progressive Difficulty are occasional extra offers when their options are enabled. Purchases can be mandatory. Generation reserves sufficient affordable currency outside RNG checks and reduces the number of offers when necessary. v1.7.2 balances the default prices between earlier expensive stock and v1.7.1’s lower prices, retaining wider shop stock while keeping purchases meaningful. Customized prices are respected. Use the updated example YAML or re-export/reset the affected price options; an existing YAML with old prices will keep those prices. Solo generation now reserves a randomized, accessible route to the required shop coins before normal restrictive fill. This fixes intermittent solo fill failures without granting free items or changing the stock, price or victory goal. Multiplayer placement is unchanged. See [the rules](./RULES.md#phasmocoin-shop).
 
 No equipment mastery or AP tier upgrades are required. Use any tier already available to your account once its equipment type is unlocked.
 
@@ -96,7 +96,7 @@ See [RULES.md](./RULES.md) for the complete rules.
 
 ## Compatibility, feedback and contributing
 
-This is a community project. The author has successfully played an earlier APWorld. v1.7.2 passes static validation and 1,876 stand-in option/seed regression tests, including randomized media selection, RNG-free progression routes, shop and difficulty rules, plus separate set-based button/queue/receipt regression tests, but has not yet been tested in a live Archipelago generation or Phasmophobia multiplayer session. If you encounter a problem, open a GitHub issue with your Archipelago version, selected options, and any relevant error logs (remove private server details first).
+This is a community project. The author has successfully played an earlier APWorld. v1.7.3 passes static validation, 1,876 stand-in option/seed regression tests and separate client tests. A separate harness runs the actual Archipelago restrictive-fill and CollectionState engine against the generated Manual rules: 200 default solo Souls seeds, 180 varied solo seeds, and 160 representative 2–5-player multiworld seeds passed after the hotfix. Full Launcher output generation and live Phasmophobia playtesting remain recommended. If you encounter a problem, open a GitHub issue with your Archipelago version, selected options, and any relevant error logs (remove private server details first).
 
 The APWorld is built from the included Python package and JSON data; no Phasmophobia executable or game assets are distributed. Download and extract the complete source ZIP above. From its extracted project folder, rebuild locally with Python 3.10+:
 
@@ -104,7 +104,7 @@ The APWorld is built from the included Python package and JSON data; no Phasmoph
 python build_apworld.py
 ```
 
-The resulting `phasmophobia_manual.apworld` can be installed directly. Run `python test_phasmo_options.py` for the independent regression harness. Use the source to review or contribute to the integration.
+The resulting `phasmophobia_manual.apworld` can be installed directly. Run `python test_phasmo_options.py` for the independent regression harness. With Archipelago's source and dependencies on PYTHONPATH, run `python test_solo_fill.py` to exercise native restrictive fill. Use the source to review or contribute to the integration.
 
 ## Credits and license
 
