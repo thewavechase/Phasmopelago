@@ -57,8 +57,7 @@ def reserve_solo_shop_route(world, progitempool, fill_locations):
     unlock, including maps needed for previously placed coins. Use AP's real
     state/rules after plando and early-item distribution to construct the
     already-proven local route instead. The remaining progression, useful and
-    filler items still go through AP's normal fill. Multiworld is untouched:
-    its map keys and coins must remain available to other players' worlds.
+    filler items still go through AP's normal fill. Ordinary multiworld is untouched; only explicitly all-local progression uses the same local route.
     No items or checks are added and no currency is granted for free.
     """
     from BaseClasses import LocationProgressType
@@ -72,8 +71,17 @@ def reserve_solo_shop_route(world, progitempool, fill_locations):
     sparse_perfect = (world.options.perfect_investigation_checks.value
                       and not world.options.optional_objective_checks.value
                       and not world.options.media_checks.value)
-    if (not budget and not sparse_perfect) or multiworld.players != 1 or getattr(multiworld, "groups", {}):
+    if (not budget and not sparse_perfect) or getattr(multiworld, "groups", {}):
         return
+    if multiworld.players != 1:
+        # If the host has explicitly made every one of this player's
+        # progression items local, native fill has the same bottleneck as
+        # solo. Reserve the proven local route only in that case.
+        local = getattr(world.options, "local_items", ())
+        local = set(getattr(local, "value", local))
+        own_progression = {i.name for i in progitempool if i.player == player}
+        if not own_progression or not own_progression <= local:
+            return
     if getattr(multiworld, "re_gen_passthrough", {}):
         return
 

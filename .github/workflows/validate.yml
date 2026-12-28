@@ -51,6 +51,7 @@ jobs:
           - "--perfect --multiworld --seeds 120"
           - "--default-map-wins --seeds 80"
           - "--default-map-wins --multiworld --seeds 80"
+          - "--default-map-wins --multiworld --strict-locality --seeds 40"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

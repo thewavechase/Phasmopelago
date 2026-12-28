@@ -15,7 +15,7 @@ from .session import Journal
 from .yaml_editor import load_yaml, dump_yaml
 
 TITLE = 'Phasmopelago Journal'
-VERSION = '2.0.0-alpha10'
+VERSION = '2.0.0-alpha11'
 PANELS = {
     'journal': ('Journal', 1000, 850),
     'truck': ('Truck inventory', 460, 760),
@@ -171,7 +171,7 @@ class NativeWindowManager:
             threading.Thread(target=close_children, daemon=True).start()
 
     def resize_dock(self, side, delta):
-        if side not in ('truck','activity') or type(delta) is not int or not -430<=delta<=430:
+        if side not in ('truck','activity','journal') or type(delta) is not int or not -1360<=delta<=1360:
             raise ValueError('Invalid dock resize.')
         window=self._window('main')
         if window is None or not delta:

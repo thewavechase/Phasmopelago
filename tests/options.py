@@ -376,7 +376,8 @@ def config(values, seed=19, previous=None, check_every_gear=False, players=1, fa
 
 if __name__ == '__main__':
     result=config({},check_every_gear=True)
-    assert 37<=result['protected']<=57 and result['checks']==117 and result['fixed']==10 and result['filler']==90+result['shop'] and 0<result['shop']<=7,result
+    assert result['slot']['progressive_difficulty'] and result['slot']['phasmo_goal_target']==5
+    assert 37<=result['protected']<=57 and result['checks']==117 and result['fixed']==10 and result['filler']==86+result['shop'] and 0<result['shop']<=8,result
     print(f"Default: 117 ordinary checks, 10 fixed trophies, 107 randomized checks, {result['filler']} Phasmocoin, {result['shop']} unique shop offers.",flush=True)
     restored=config({},seed=991,previous=result['slot'],check_every_gear=True)
     assert restored['pool']==result['pool'] and restored['starts']==result['starts']
@@ -385,7 +386,7 @@ if __name__ == '__main__':
     assert result['pool']!=config({},seed=99)['pool']
     multi=config({},players=2,check_every_gear=True)
     assert sum(e.get("remote",False) for e in multi['slot']['phasmo_shop_stock'])==2
-    assert multi['shop']<=7 and multi['filler']==90+multi['shop']
+    assert multi['shop']<=8 and multi['filler']==86+multi['shop']
     fallback_result=config({},players=2,fallback=True,check_every_gear=True)
     assert sum(e.get("randomized",False) and e['price']==0 for e in fallback_result['slot']['phasmo_shop_stock'])==sum(bool(e.get('randomized')) for e in fallback_result['slot']['phasmo_shop_stock'])
     # Simulated single-slot tracker must restore same multiplayer listing plan.
@@ -393,7 +394,7 @@ if __name__ == '__main__':
     assert restored_multi['slot']['phasmo_shop_stock']==multi['slot']['phasmo_shop_stock']
     assert not any(e.get('randomized') for e in config({'shop_multiworld_slots':0},players=2)['slot']['phasmo_shop_stock'])
     no_shop=config({'shop_enabled':0},seed=19)
-    assert no_shop['filler']==90 and no_shop['shop']==0
+    assert no_shop['filler']==86 and no_shop['shop']==0
     # Test all goal/equipment/starting strategies, restrictions, extreme pool sizes,
     # progressive difficulty and toggled check groups, plus randomized combinations.
     cases=0; soul_sizes=set();difficulty_sizes=set()
@@ -417,7 +418,7 @@ if __name__ == '__main__':
     for seed in range(100):
         cfg=config({},seed=seed,check_every_gear=seed%10==0)
         shop_counts[cfg['shop']]+=1
-        assert cfg['filler']==90+cfg['shop']
+        assert cfg['filler']==86+cfg['shop']
         cfg=config({'victory_goal':1,'progressive_difficulty':1},seed=seed,check_every_gear=seed%10==0)
         assert cfg['filler']==71+cfg['shop']  # 90 - 15 Souls - 4 difficulty tiers
         cases+=2
@@ -427,7 +428,7 @@ if __name__ == '__main__':
         cfg=config({},players=2,seed=seed,check_every_gear=seed%10==0,fallback=seed%4==0)
         assert sum(e.get('randomized',False) for e in cfg['slot']['phasmo_shop_stock'])==2
         multi_counts[sum(e.get('randomized',False) for e in cfg['slot']['phasmo_shop_stock'])]+=1
-        assert cfg['filler']==90+cfg['shop']
+        assert cfg['filler']==86+cfg['shop']
         cfg=config({'victory_goal':1,'progressive_difficulty':1,'shop_multiworld_slots':3},players=3,seed=seed,check_every_gear=seed%10==0,fallback=seed%4==1)
         assert cfg['filler']==71+cfg['shop']
         cases+=2
@@ -436,7 +437,7 @@ if __name__ == '__main__':
     soul_stock={1:Counter(),2:Counter()}
     for seed in range(24):
         for players in (1,2):
-            cfg=config({'victory_goal':1},seed=seed,players=players,check_every_gear=seed%6==0)
+            cfg=config({'victory_goal':1,'progressive_difficulty':0},seed=seed,players=players,check_every_gear=seed%6==0)
             assert 37<=cfg['protected']<=57 and cfg['slot']['phasmo_goal_target']==15 and cfg['extra']==10
             assert cfg['shop']>=4, cfg
             if players==2:
@@ -482,7 +483,7 @@ if __name__ == '__main__':
     assert len(legacy_result['slot']['phasmo_media_rolls'])==30
     shop_regression=Counter()
     for seed in range(40):
-        cfg=config({'victory_goal':1},seed=seed,players=2,fallback=seed%3==0)
+        cfg=config({'victory_goal':1,'progressive_difficulty':0},seed=seed,players=2,fallback=seed%3==0)
         assert cfg['shop']>=4
         assert sum(e.get('randomized',False) for e in cfg['slot']['phasmo_shop_stock'])==2
         shop_regression[cfg['shop']]+=1
@@ -494,7 +495,7 @@ if __name__ == '__main__':
     print('Default two-player Soul mode: total shop listings',dict(sorted(shop_regression.items())),flush=True)
     larger=Counter()
     for players,slots,seed in product((3,4,5),(2,3),range(20)):
-        cfg=config({'victory_goal':1,'shop_multiworld_slots':slots},seed=seed,players=players,fallback=seed%4==0)
+        cfg=config({'victory_goal':1,'progressive_difficulty':0,'shop_multiworld_slots':slots},seed=seed,players=players,fallback=seed%4==0)
         assert sum(e.get('randomized',False) for e in cfg['slot']['phasmo_shop_stock'])==slots
         assert cfg['shop']>=4
         larger[players,slots,cfg['shop']]+=1

@@ -61,6 +61,8 @@ def test_backend():
             assert main.width==1555 and main.fix_point & FixPoint.EAST
             bridge.resize_dock('activity',20)
             assert main.width==1575 and main.fix_point & FixPoint.WEST
+            bridge.resize_dock('journal',100)
+            assert main.width==1675 and main.fix_point & FixPoint.WEST
             assert bridge.dock_panel('truck')==[] and truck.closed
             for bad in ('https://example.com',None,'main'):
                 try:bridge.open_panel(bad)

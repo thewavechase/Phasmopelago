@@ -19,3 +19,5 @@ Licensing context consulted:
 - https://phasmopedia.com/en/about/ (distinguishes the CC-licensed wiki text from Kinetic Games' icons and images)
 
 Alpha 7: the isolated transparent Phasmocoin is derived from the original bronze coin visual. All artwork in the portable build is distributed as WebP, with transparency retained and small icons optimized for their displayed size. Earlier PNG originals are preserved in earlier preview archives.
+
+Alpha 11: `phasmopelago.webp` is the original final emblem supplied by Chase, included unchanged. `phasmopelago.ico` contains standard Windows icon sizes converted from that same user-provided artwork.

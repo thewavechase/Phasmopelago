@@ -71,7 +71,7 @@
       "type": "Toggle",
       "display_name": "Progressive difficulty unlocks",
       "description": "Start at Amateur. Each Progressive Difficulty item unlocks the next difficulty through Insanity. Very small pools may start with excess tiers unlocked to fit all required items.",
-      "default": false,
+      "default": true,
       "group": "Investigation Setup"
     },
     "victory_goal": {
@@ -112,7 +112,7 @@
       "description": "Distinct enabled map wins required for the map victory goal. Capped at the generated map pool size.",
       "range_start": 1,
       "range_end": 17,
-      "default": 6,
+      "default": 5,
       "group": "Victory Goal"
     },
     "souls_required": {
@@ -179,7 +179,7 @@
     "shop_multiworld_slots": {
       "type": "Range",
       "display_name": "Multiworld shop listings",
-      "description": "Reserve up to this many regular shop listings for actual items belonging to other players. Multiplayer only. These listings are prioritized when testing the safe total stock budget; a local spare Phasmocoin can be a free fallback if no compatible foreign item is placed.",
+      "description": "Reserve up to this many regular shop listings for actual items belonging to other players. Multiplayer only. These listings are prioritized when testing the safe total stock budget; unfilled foreign-item offers are removed before the seed is output so Phasmocoin is never sold.",
       "range_start": 0,
       "range_end": 3,
       "default": 2,
@@ -188,7 +188,7 @@
     "shop_multiworld_price": {
       "type": "Range",
       "display_name": "Multiworld item price",
-      "description": "Price in Phasmocoin for a randomized other-player item. Your own fallback filler coin is free.",
+      "description": "Price in Phasmocoin for a randomized other-player item.",
       "range_start": 1,
       "range_end": 50,
       "default": 4,

@@ -25,7 +25,7 @@ function element(id,attrs={}){
  return elements.get(id);
 }
 const page=element('#page'), nav=['journal','shop','yaml','settings'].map(p=>element('nav-'+p,{dataset:{page:p}}));
-for(const id of ['#wallet','#connection-status','#connection-label','#shop-badge','#toast','#connection-message','#yaml-file','#yaml-output','#yaml-validation','#activity-status','#activity-body','#activity-dock','#activity-toggle','#workspace','#truck-inventory','#truck-summary','#truck-cargo','#truck-toggle','#remaining-panel','#remaining-content','#detached-controls','#popup-heading','#popup-title','#main-content'])element(id);
+for(const id of ['#wallet','#connection-status','#connection-label','#shop-badge','#toast','#connection-message','#yaml-file','#yaml-output','#yaml-validation','#activity-status','#activity-body','#activity-dock','#activity-toggle','#workspace','#truck-inventory','#truck-summary','#truck-cargo','#truck-hint-summary','#confirmation','#confirm-title','#confirm-message','#confirm-accept','#truck-toggle','#remaining-panel','#remaining-content','#detached-controls','#popup-heading','#popup-title','#main-content'])element(id);
 const activityButtons=['all','mine'].map(k=>element('activity-'+k,{dataset:{activity:k}}));
 const ghostList=element('ghostList',{dataset:{list:'ghosts'}}),cursedList=element('cursedList',{dataset:{list:'cursed'}});
 const document={
@@ -35,7 +35,10 @@ const document={
 };
 const stateFixture=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 let response=stateFixture.offline, requests=[], confirmations=[], confirmResult=true;
-let prefs={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330};
+let prefs={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330,journal_width:0,truck_icon_size:40};
+const dialog=element('#confirmation');
+dialog.addEventListener=(type,fn)=>{if(type==='close')dialog.onClose=fn;};
+dialog.showModal=()=>{confirmations.push(element('#confirm-message').textContent);dialog.returnValue=confirmResult?'ok':'cancel';dialog.onClose();};
 const context=vm.createContext({console,document,location:{hash:'#token=test',pathname:'/'},
  sessionStorage:{getItem:()=>null,setItem:()=>{}},history:{replaceState(){}},URLSearchParams,
  window:{scrollTo(){},innerWidth:1600,innerHeight:900,addEventListener(){},open:()=>({closed:false,focus(){},close(){this.closed=true;}})},structuredClone,matchMedia:()=>({matches:true}),setTimeout:()=>1,clearTimeout(){},setInterval(){},
@@ -75,6 +78,8 @@ const tick=()=>new Promise(r=>setImmediate(r));
  assert.match(element('#truck-summary').innerHTML,/Intermediate/);
  for(const g of response.gear)assert.equal(element('#truck-cargo').innerHTML.includes('aria-label="'+g.name+'"'),g.unlocked);
  assert.match(run('remainingMarkup()'),/Locked difficulties/);
+ assert.match(element('#truck-hint-summary').textContent,/hints|hint points/);
+ assert.doesNotMatch(run('remainingMarkup()'),/hint-summary/);
  assert.match(run('remainingMarkup()'),/data-hint="Progressive Difficulty"/);
  for(const g of response.gear){assert.equal(run('remainingMarkup()').includes('<b>'+g.name+'</b>'),!g.unlocked);}
  assert.match(run('remainingMarkup()'),/remaining-icon/);
@@ -90,26 +95,26 @@ const tick=()=>new Promise(r=>setImmediate(r));
  for(const g of response.gear)assert.equal(element('#truck-cargo').innerHTML.includes('aria-label="'+g.name+'"'),g.unlocked&&g.randomized);
  assert.match(element('#truck-summary').innerHTML,/Intermediate/);
  await run("savePreferences({hide_starter_equipment:false})");
- assert.equal(run("checkConfirmation('first','confirm_checks')"),true);
+ assert.equal(await run("checkConfirmation('first','confirm_checks')"),true);
  assert.equal(confirmations.length,1);
  confirmResult=false;
- assert.equal(run("checkConfirmation('deny','confirm_shop_purchases')"),false);
+ assert.equal(await run("checkConfirmation('deny','confirm_shop_purchases')"),false);
  await run("savePreferences({confirm_checks:false,show_activity_log:false})");
  assert.equal(element('#activity-dock').hidden,true);
  assert.equal(element('#truck-inventory').hidden,false);
  assert(element('#workspace').classList.contains('hide-activity'));
- assert.equal(run("checkConfirmation('skip check','confirm_checks')"),true);
+ assert.equal(await run("checkConfirmation('skip check','confirm_checks')"),true);
  assert.equal(confirmations.length,2);
- assert.equal(run("checkConfirmation('shop still requires confirmation','confirm_shop_purchases')"),false);
+ assert.equal(await run("checkConfirmation('shop still requires confirmation','confirm_shop_purchases')"),false);
  await run("savePreferences({confirm_shop_purchases:false,show_truck_inventory:false})");
  assert.equal(element('#truck-inventory').hidden,true);
  assert(element('#workspace').classList.contains('hide-truck'));
- assert.equal(run("checkConfirmation('skip buy','confirm_shop_purchases')"),true);
+ assert.equal(await run("checkConfirmation('skip buy','confirm_shop_purchases')"),true);
  assert.equal(confirmations.length,3);
  await run("savePreferences(DEFAULT_PREFERENCES)");
  assert.equal(element('#truck-inventory').hidden,false);
  assert.equal(element('#activity-dock').hidden,false);
- assert.deepEqual(prefs,{confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330});
+ assert.deepEqual(prefs,{confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330,journal_width:0,truck_icon_size:40});
  confirmResult=true;
  run("setPage('journal')");
  assert.equal(run('equipmentArt.length'),24);
@@ -123,6 +128,9 @@ const tick=()=>new Promise(r=>setImmediate(r));
  for(const name of ['Thermometer','Motion Sensor','D.O.T.S. Projector','Spirit Box','Igniter'])assert.match(run('art('+JSON.stringify(name)+')'),/alpha6-art/);
  await run('savePreferences({dark_mode:true})');assert(document.body.classList.contains('dark-mode'));
  await run('savePreferences({dark_mode:false})');assert(!document.body.classList.contains('dark-mode'));
+ run('resizeSide("journal",980)');assert.equal(run('preferences.journal_width'),980);
+ run('resizeSide("journal",300)');assert.equal(run('preferences.journal_width'),440);
+ await run('savePreferences({journal_width:0,truck_icon_size:64})');assert.equal(run('preferences.truck_icon_size'),64);
  run('resizeSide("truck",700)');assert.equal(run('preferences.truck_width'),650);
  run('resizeSide("truck",310)');
  run('openPanel("truck")');assert(run('isDetached("truck")'));assert(element('#truck-inventory').hidden);

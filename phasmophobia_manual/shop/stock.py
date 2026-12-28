@@ -71,10 +71,10 @@ def multiworld_item_allowed(item, player):
     """Regular AP fill may place a foreign item or our own harmless filler.
 
     Own progression (including countable currency) never goes in a random
-    offer. Allowing real filler as a fallback avoids imposing an impossible
-    demand for foreign items in worlds with strict locality rules.
+    offer. Allowing temporary filler avoids an impossible demand for foreign
+    items under strict locality rules. post_fill removes unused slots.
     """
-    return item.player != player or (item.name == COIN and not item.advancement)
+    return (item.player != player and item.name != COIN) or (item.player == player and item.name == COIN and not item.advancement)
 
 def select_affordable_stock(world, ordinary_locations, previous=None):
     """Accept offers only when the total coin supply and safe early route fit."""
@@ -111,3 +111,53 @@ def select_affordable_stock(world, ordinary_locations, previous=None):
         if budget <= supply and budget <= reachable_coin_capacity(world, ordinary_locations, trial):
             kept = trial
     return [offer for offer in candidates if offer in kept]
+
+
+def prune_unused_shop_slots(world):
+    """Remove temporary local filler listings after restrictive fill.
+
+    Every candidate has a temporary local non-advancement coin as a safe
+    fallback for strict locality or sparse companion worlds. Never expose that
+    coin as a real location or reward in the generated seed. AP's registered
+    region location list updates its lookup cache on removal. No progression
+    item or foreign reward is deleted, and removing a price only relaxes logic.
+    """
+    multiworld = world.multiworld
+    # Tracker replay must reconstruct older rooms, including historical
+    # zero-price coin checks. Do not mutate the saved server location set.
+    if getattr(multiworld, "re_gen_passthrough", {}).get(world.game):
+        return
+    retained = []
+    removed = []
+    for offer in world.phasmo_shop_stock:
+        location = multiworld.get_location(offer["location"], world.player)
+        if not offer.get("randomized"):
+            retained.append(offer)
+            continue
+        item = location.item
+        if item is None:
+            raise RuntimeError("Unfilled Phasmophobia shop location: " + location.name)
+        if item.name != COIN:
+            retained.append(offer)
+            # Progression balancing may swap items after post_fill. Preserve
+            # all locality restrictions but never accept another coin.
+            prior = location.item_rule
+            location.item_rule = lambda candidate, prior=prior: (
+                candidate.name != COIN and prior(candidate))
+            continue
+        if item.player != world.player or item.advancement:
+            raise RuntimeError("Unexpected progression or foreign coin in shop: " + location.name)
+        removed.append((location, item))
+    for location, item in removed:
+        # AP retains assigned pool objects, unlike fixed shop unlocks that
+        # were removed before fill. Drop exactly the assigned filler instance.
+        multiworld.itempool[:] = [candidate for candidate in multiworld.itempool if candidate is not item]
+        location.parent_region.locations.remove(location)
+        location.item = None
+        item.location = None
+    world.phasmo_shop_stock = retained
+    world.phasmo_coin_supply -= len(removed)
+    budget = sum(offer["price"] for offer in retained)
+    for offer in retained:
+        location = multiworld.get_location(offer["location"], world.player)
+        location.access_rule = lambda state, budget=budget: state.count(COIN, world.player) >= budget

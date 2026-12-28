@@ -10,7 +10,7 @@ import logging
 from collections import Counter
 from types import SimpleNamespace
 from BaseClasses import MultiWorld, CollectionState, Region, Entrance, Location, Item, ItemClassification, LocationProgressType
-from Fill import distribute_items_restrictive, FillError
+from Fill import distribute_items_restrictive, balance_multiworld_progression, FillError
 from tests.options import config, scope, funcs, regions, locations, LOC_IDS, ITEM_IDS
 
 
@@ -122,9 +122,45 @@ def fixture(seed, options, fixed, players=1):
                        [l.item for l in mw.get_filled_locations()])
     return mw, expected, result
 
-def check(seed, options, fixed=True, players=1):
+def check(seed, options, fixed=True, players=1, strict_locality=False):
     mw, expected, result = fixture(seed, options, fixed, players)
+    if strict_locality:
+        mw.worlds[1].options.local_items={i.name for i in mw.itempool if i.player==1}
+        # A legitimate all-local game configuration has no foreign item
+        # that can occupy a shop slot. Simulate that restriction exactly.
+        for loc in mw.get_locations():
+            prior=loc.item_rule
+            loc.item_rule=lambda item, loc=loc, prior=prior: prior(item) and item.player==loc.player
     distribute_items_restrictive(mw)
+    assert not mw.get_unfilled_locations()
+    world=mw.worlds[1]
+    old_stock=list(world.phasmo_shop_stock)
+    removed=[mw.get_location(e['location'],1) for e in old_stock if e.get('randomized') and mw.get_location(e['location'],1).item.name==scope['COIN']]
+    removed_names={loc.name for loc in removed}
+    for loc in removed:
+        item=loc.item
+        assert item.player==1 and not item.advancement
+        expected[(item.player,item.name,int(item.classification))]-=1
+    scope['prune_unused_shop_slots'](world)
+    if players>1:
+        for w in mw.worlds.values(): w.options.progression_balancing=50
+        balance_multiworld_progression(mw)
+    assert all(loc.name not in removed_names for loc in mw.get_locations())
+    assert all(e['location'] not in removed_names for e in world.phasmo_shop_stock)
+    for offer in world.phasmo_shop_stock:
+        loc=mw.get_location(offer['location'],1)
+        assert loc.item.name!=scope['COIN']
+        if offer.get('randomized'):
+            assert loc.item.player!=1
+            for recipient in mw.player_ids:
+                assert not loc.item_rule(Item(scope['COIN'],ItemClassification.filler,ITEM_IDS[scope['COIN']],recipient))
+    if strict_locality:
+        assert all(not e.get('randomized') for e in world.phasmo_shop_stock)
+    published=scope['after_fill_slot_data'](dict(options),world,mw,1)
+    assert all(e['item']!=scope['COIN'] for e in published['phasmo_shop_stock'])
+    assert {e['location'] for e in published['phasmo_shop_stock']}=={l.name for l in mw.get_locations(1) if l.name.startswith(scope['SHOP_PREFIX'])}
+    if removed:
+        print('Removed',len(removed),'unused listings at seed',seed,flush=True)
     assert not mw.get_unfilled_locations()
     actual = Counter((i.player,i.name,int(i.classification)) for i in [i for items in mw.precollected_items.values() for i in items]+[l.item for l in mw.get_filled_locations()])
     assert expected == actual, (seed, 'item pool count changed')
@@ -133,9 +169,9 @@ def check(seed, options, fixed=True, players=1):
     state.sweep_for_advancements(locations=[l for l in mw.get_filled_locations() if l.progress_type != LocationProgressType.EXCLUDED])
     assert mw.has_beaten_game(state), (seed, 'unbeatable without RNG')
     assert all(l.can_reach(state) for l in mw.get_locations()), (seed, 'unreachable checks')
-    assert state.count(scope['COIN'],1) >= sum(o['price'] for o in result['slot']['phasmo_shop_stock'])
+    assert state.count(scope['COIN'],1) >= sum(o['price'] for o in published['phasmo_shop_stock'])
     if players>1:
-        for offer in result['slot']['phasmo_shop_stock']:
+        for offer in published['phasmo_shop_stock']:
             if offer.get('randomized'):
                 item = mw.get_location(offer['location'],1).item
                 assert item.player!=1 or (item.name==scope['COIN'] and not item.advancement)
@@ -150,6 +186,7 @@ if __name__ == '__main__':
     parser.add_argument('--perfect', action='store_true')
     parser.add_argument('--default-map-wins', action='store_true')
     parser.add_argument('--multiworld', action='store_true')
+    parser.add_argument('--strict-locality', action='store_true')
     args = parser.parse_args()
     logging.basicConfig(level=logging.ERROR)
     failed=[]
@@ -174,7 +211,7 @@ if __name__ == '__main__':
                                optional_objective_checks=(seed//4)%2, media_checks=(seed//7)%2,
                                map_pool_size=[1,5,10,17][(seed//8)%4],
                                starting_optional_equipment=seed%5, shop_enabled=int(seed%7!=0))
-            check(seed, options, fixed=not args.baseline, players=2+seed%4 if args.multiworld else 1)
+            check(seed, options, fixed=not args.baseline, players=2+seed%4 if args.multiworld else 1, strict_locality=args.strict_locality)
         except (FillError,AssertionError) as exc:
             failed.append((seed,str(exc).splitlines()[0]))
             if len(failed) <= 3: print('FAIL', failed[-1],flush=True)

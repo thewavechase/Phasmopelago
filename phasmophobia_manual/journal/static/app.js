@@ -11,27 +11,30 @@ let nativePanels=[],nativeBusy=false;
 const panelRole=['journal','truck','activity'].includes(requestedPanel)?requestedPanel:'';
 const panelWindows={};
 const panelNames={journal:'Journal',truck:'Truck inventory',activity:'Activity log'};
-let remainingAnchor=null, remainingFingerprint='',dragging=null,layoutSaving=false,journalFloor=0;
+let remainingAnchor=null, remainingFingerprint='',dragging=null,layoutSaving=false,journalFloor=0,widthSaveQueue=Promise.resolve(),widthSaveGeneration=0;
 const token=fragment.get('token') || sessionStorage.getItem('journalToken');
 if(fragment.has('token')){sessionStorage.setItem('journalToken',token);history.replaceState(null,'',location.pathname+(location.search||''));}
 let state=null, previous='', page='connection', selectedMap='', filters={maps:'all',ghosts:'all',cursed:'all'}, searches={ghosts:'',cursed:''}, busy=false, toastTimer, options=null, documentYaml=null, yamlText='', pollRunning=false;
 const titles={journal:'Journal',shop:'Shop',yaml:'YAML Editor',settings:'Settings',connection:'Connection'};
-const DEFAULT_PREFERENCES={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330};
-let preferences={...DEFAULT_PREFERENCES},settingsSaving=false,truckFingerprint='';
+const DEFAULT_PREFERENCES={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330,journal_width:0,truck_icon_size:40};
+let preferences={...DEFAULT_PREFERENCES},settingsSaving=false,truckFingerprint='',iconSizing=false;
 function isDetached(role){return desktopMode?nativePanels.includes(role):!!panelWindows[role]&&!panelWindows[role].closed;}
 function resizeLayout(){
   const workspace=$('#workspace'),width=workspace.clientWidth||window.innerWidth||1600;
   let truck=preferences.truck_width,activity=preferences.activity_width;
   const showTruck=!workspace.classList.contains('hide-truck'),showActivity=!workspace.classList.contains('hide-activity');
+  const floor=Math.max(preferences.journal_width||0,journalFloor);
   const max=Math.max(440,width-440),sum=(showTruck?truck:0)+(showActivity?activity:0);
-  if(sum>max&&!journalFloor){
+  if(sum>max&&!floor){
     if(showTruck&&showActivity){const excess=sum-max;truck=Math.max(220,Math.round(truck-excess/2));activity=Math.max(220,max-truck);}
     else if(showTruck)truck=Math.min(truck,max);else activity=Math.min(activity,max);
   }
   workspace.style.setProperty('--truck-width',truck+'px');workspace.style.setProperty('--activity-width',activity+'px');
-  workspace.style.setProperty('--journal-floor',journalFloor+'px');
-  workspace.style.setProperty('--workspace-floor',journalFloor?Math.ceil(journalFloor+(showTruck?truck:0)+(showActivity?activity:0)+80)+'px':'0px');
-  document.querySelectorAll('[data-resize]').forEach(el=>el.setAttribute('aria-valuenow',String(el.dataset.resize==='truck'?truck:activity)));
+  workspace.style.setProperty('--journal-floor',floor+'px');
+  workspace.style.setProperty('--journal-track',preferences.journal_width?floor+'px':'minmax(var(--journal-floor,0px),1fr)');
+  workspace.style.setProperty('--truck-icon-size',preferences.truck_icon_size+'px');
+  workspace.style.setProperty('--workspace-floor',floor?Math.ceil(floor+(showTruck?truck:0)+(showActivity?activity:0)+80)+'px':'0px');
+  document.querySelectorAll('[data-resize]').forEach(el=>el.setAttribute('aria-valuenow',String(el.dataset.resize==='truck'?truck:el.dataset.resize==='activity'?activity:(floor||$('#main-content').getBoundingClientRect().width))));
   positionRemaining();
 }
 function applyPreferences(){
@@ -102,20 +105,35 @@ function setupPanel(){
   $('#main-content').hidden=panelRole!=='journal';
   document.title=panelNames[panelRole]+' · Phasmopelago Journal';
 }
-function resizeSide(side,value){preferences[side+'_width']=Math.max(220,Math.min(650,Math.round(value)));resizeLayout();}
+function resizeSide(side,value){preferences[side+'_width']=Math.max(side==='journal'?440:220,Math.min(side==='journal'?1800:650,Math.round(value)));if(side==='journal')journalFloor=preferences.journal_width;resizeLayout();}
 async function persistWidth(side){
   layoutSaving=true;
-  try{await api('preferences',{[side+'_width']:preferences[side+'_width']});}
+  const generation=++widthSaveGeneration,data={[side+'_width']:preferences[side+'_width']};
+  const task=widthSaveQueue.then(()=>api('preferences',data));
+  widthSaveQueue=task.catch(()=>{});
+  try{await task;}
   catch(e){toast(e.message,true);}
-  finally{layoutSaving=false;}
+  finally{if(generation===widthSaveGeneration)layoutSaving=false;}
 }
 async function loadPreferences(){
   try{const result=await api('preferences');preferences={...DEFAULT_PREFERENCES,...result.preferences};}
   catch(err){toast('Could not load local settings; safe defaults used.',true);}
   applyPreferences();
 }
-function checkConfirmation(message,kind){
-  return !preferences[kind] || confirm(message);
+function confirmAction(message,title='Confirm action',accept='Confirm'){
+  const dialog=$('#confirmation');
+  $('#confirm-title').textContent=title;
+  $('#confirm-message').textContent=message;
+  $('#confirm-accept').textContent=accept;
+  dialog.returnValue='';
+  return new Promise(resolve=>{
+    dialog.addEventListener('close',()=>resolve(dialog.returnValue==='ok'),{once:true});
+    dialog.showModal();
+  });
+}
+async function checkConfirmation(message,kind){
+  if(!preferences[kind])return true;
+  return confirmAction(message,kind==='confirm_checks'?'Complete check':'Confirm purchase',kind==='confirm_checks'?'Complete':'Purchase');
 }
 
 const sectionIds=new Set(['overview','investigations','discoveries']);
@@ -158,7 +176,7 @@ function badge(label,kind=''){return '<span class="pill '+kind+'">'+esc(label)+'
 function button(text,action,kind='primary',other=''){return '<button class="'+kind+'" data-action="'+attr(action)+'" '+other+'>'+esc(text)+'</button>';}
 function meter(n,t){return '<div class="meter"><span style="width:'+Math.min(100,Math.max(0,t?100*n/t:0))+'%"></span></div>';}
 function noRoom(){
-  return '<div class="empty"><h2>Your journal is ready.</h2><p>Connect to an Archipelago room or explore the simulated practice room.</p><div class="button-row" style="justify-content:center">'+button('Connect to a room','nav:connection')+button('Open demo','demo','secondary')+'</div></div>';
+  return '<div class="empty"><h2>Your journal is ready.</h2><p>Connect to an Archipelago room to begin.</p><div class="button-row" style="justify-content:center">'+button('Connect to a room','nav:connection')+'</div></div>';
 }
 function count(rows){return rows.filter(r=>r.checked).length;}
 function available(rows){return rows.filter(r=>r.accessible&&!r.checked&&!r.pending).length;}
@@ -176,7 +194,7 @@ function mapThumbnail(name,cls='map-symbol'){
 }
 function mapTile(m){
   const rows=mapRows(m.name),n=count(rows),availableN=available(rows);
-  return '<button class="map-tile '+(!m.unlocked?'locked ':'')+(selectedMap===m.name&&page==='journal'?'selected':'')+'" data-map="'+attr(m.name)+'" aria-pressed="'+(selectedMap===m.name)+'">'+mapThumbnail(m.name)+'<span class="map-meta"><b>'+esc(m.name)+'</b><small>'+(!m.unlocked?'Map locked':availableN+' available')+'</small>'+meter(n,rows.length)+'</span><span class="map-count">'+n+'/'+rows.length+'</span></button>';
+  return '<button class="map-tile '+(!m.unlocked?'locked ':availableN?'available ':'')+(selectedMap===m.name&&page==='journal'?'selected':'')+'" data-map="'+attr(m.name)+'" aria-pressed="'+(selectedMap===m.name)+'">'+mapThumbnail(m.name)+'<span class="map-meta"><b>'+esc(m.name)+'</b><small>'+(!m.unlocked?'Map locked':availableN+' available')+'</small>'+meter(n,rows.length)+'</span><span class="map-count">'+n+'/'+rows.length+'</span></button>';
 }
 function renderActivity(){
   if(!state)return;
@@ -274,7 +292,9 @@ function renderTruck(){
   if(!state)return;
   const owned=state.ready?state.gear.filter(g=>g.unlocked):[];
   const gear=owned.filter(g=>!preferences.hide_starter_equipment||g.randomized);
-  const summary=$('#truck-summary'), cargo=$('#truck-cargo');
+  const summary=$('#truck-summary'), cargo=$('#truck-cargo'),hint=$('#truck-hint-summary');
+  hint.hidden=!state.ready||state.hint?.cost==null;
+  hint.textContent=hintText();
   const values=state.ready?[state.coin.balance,state.souls,state.goal.kind,state.difficulty,owned.length,preferences.hide_starter_equipment,gear.map(g=>g.name),state.maps.filter(m=>m.unlocked).length,state.maps.length]:null;
   const fingerprint=JSON.stringify(values);
   if(fingerprint===truckFingerprint)return;
@@ -282,6 +302,11 @@ function renderTruck(){
   if(!state.ready){summary.textContent='Waiting for connection';cargo.innerHTML='<span class="truck-empty">Connect to load equipment</span>';return;}
   summary.innerHTML='<div class="truck-resources '+(state.goal.kind==='souls'?'':'one-resource')+'"><div>'+art('Phasmocoin','◈','truck-resource-icon')+'<span><b>'+state.coin.balance+'</b><small>Phasmocoin</small></span></div>'+(state.goal.kind==='souls'?'<div>'+art('Soul','✦','truck-resource-icon')+'<span><b>'+state.souls+'</b><small>Souls</small></span></div>':'')+'</div><div class="truck-difficulty"><span>Difficulty</span><strong>'+esc(state.difficulty)+'</strong></div><div class="truck-count">'+owned.length+' / '+state.gear.length+' equipment · '+state.maps.filter(m=>m.unlocked).length+' / '+state.maps.length+' maps</div>';
   cargo.innerHTML=gear.length?'<div class="truck-grid">'+gear.map(g=>'<span class="truck-item" role="img" aria-label="'+attr(g.name)+'" title="'+attr(g.name)+'">'+art(g.name,'▣','truck-icon')+'</span>').join('')+'</div>':'<span class="truck-empty">'+(preferences.hide_starter_equipment?'No randomized equipment unlocked':'No equipment unlocked')+'</span>';
+}
+function hintText(){
+  const h=state?.hint;
+  if(!h||h.cost==null)return '';
+  return h.cost===0?'Free hints · host setting':h.points!=null?h.points+' hint points · host cost '+h.cost+'%':'Hint costs set by host';
 }
 function hintButton(item){
   const can=state?.hint?.items?.includes(item);
@@ -294,8 +319,7 @@ function remainingMarkup(){
   const difficulty=state.progressive?DIFFICULTY_LEVELS.slice(Math.max(1,state.difficulty_count+1)):[];
   const card=(image,name,item)=>'<div class="remaining-item" title="'+attr(name)+'">'+image+'<b>'+esc(name)+'</b>'+hintButton(item)+'</div>';
   return (locked.length?'<div class="remaining-grid">'+locked.map(g=>card(art(g.name,'▣','remaining-icon'),g.name,'Equipment Unlock - '+g.name)).join('')+'</div>':'<p class="note">All equipment unlocked.</p>')+
-    (difficulty.length?'<h3>Locked difficulties</h3><div class="remaining-grid">'+difficulty.map(d=>card('<span class="remaining-icon difficulty-icon">☠</span>',d,'Progressive Difficulty')).join('')+'</div>':'')+
-    (state.hint?.cost!==null&&state.hint?.cost!==undefined?'<div class="hint-summary">'+esc(state.mode==='demo'?'Free practice hints':state.hint.cost===0?'Free hints · host setting':state.hint.points!=null?state.hint.points+' hint points · host cost '+state.hint.cost+'%':'Hint costs set by host')+'</div>':'');
+    (difficulty.length?'<h3>Locked difficulties</h3><div class="remaining-grid">'+difficulty.map(d=>card('<span class="remaining-icon difficulty-icon">☠︎</span>',d,'Progressive Difficulty')).join('')+'</div>':'');
 }
 function positionRemaining(){
   if(!remainingAnchor||$('#remaining-panel').hidden)return;
@@ -328,7 +352,7 @@ function toggleRemaining(anchor){
 function cleanItem(n){return (n||'Unknown item').replace(/^Equipment Unlock - /,'').replace(/^Map Access - /,'');}
 function shopIcon(e,label){
   if(e.remote)return '<span class="offer-icon archipelago-icon"><img src="/art/archipelago.webp" alt="Archipelago"></span>';
-  if(e.item==='Progressive Difficulty')return '<span class="offer-icon difficulty-icon" aria-label="Difficulty">☠</span>';
+  if(e.item==='Progressive Difficulty')return '<span class="offer-icon difficulty-icon" aria-label="Difficulty">☠︎</span>';
   if(e.item.startsWith('Map Access - '))return mapThumbnail(label,'offer-icon');
   return art(label,e.item==='Soul'?'✦':'▣','offer-icon');
 }
@@ -352,7 +376,7 @@ function shop(){
 function connection(){
   const ready=state.ready;
   const address=state.mode==='live'?state.room.replace(/^wss:\/\/archipelago\.gg:(\d+)$/, '$1'):'';
-  return '<div class="connection-screen"><div class="connection-intro"><span class="connection-emblem" aria-hidden="true">✦</span><h1>'+esc(ready?'Manage connection':'Begin investigation')+'</h1><p>'+esc(ready?'Your journal is connected to '+state.name+'.':'Connect to your room to open the investigation journal.')+'</p></div><div class="connection-grid"><section class="panel form-panel"><h2>Archipelago room</h2><form id="connect-form"><div class="form-field"><label for="room">Server port</label><input id="room" name="room" autocomplete="off" placeholder="12345" aria-describedby="room-help" required value="'+attr(address)+'"><small id="room-help" class="setting-hint">archipelago.gg — enter just the room port, or a full custom server address.</small></div><div class="form-field"><label for="slot">Player / slot name</label><input id="slot" name="slot" autocomplete="off" required placeholder="PhasmoPlayer" value="'+attr(state.mode==='live'?state.name:'')+'"></div><div class="form-field"><label for="password">Room password (optional)</label><input id="password" name="password" type="password" autocomplete="off"></div><div class="button-row"><button id="connect-button" class="primary" type="submit">'+(ready?'Reconnect':'Connect')+'</button>'+(ready?button('Disconnect','disconnect','subtle')+button('Return to journal','nav:journal','subtle'):'')+'</div></form><p id="connection-message" role="status" class="connection-message">'+esc(state.status)+'</p></section></div></div>';
+  return '<div class="connection-screen"><div class="connection-intro"><img class="connection-emblem" src="/art/phasmopelago.webp" alt="Phasmopelago"><h1>'+esc(ready?'Manage connection':'Begin investigation')+'</h1><p>'+esc(ready?'Your journal is connected to '+state.name+'.':'Connect to your room to open the investigation journal.')+'</p></div><div class="connection-grid"><section class="panel form-panel"><h2>Archipelago room</h2><form id="connect-form"><div class="form-field"><label for="room">Server port</label><input id="room" name="room" autocomplete="off" placeholder="12345" aria-describedby="room-help" required value="'+attr(address)+'"><small id="room-help" class="setting-hint">archipelago.gg — enter just the room port, or a full custom server address.</small></div><div class="form-field"><label for="slot">Player / slot name</label><input id="slot" name="slot" autocomplete="off" required placeholder="PhasmoPlayer" value="'+attr(state.mode==='live'?state.name:'')+'"></div><div class="form-field"><label for="password">Room password (optional)</label><input id="password" name="password" type="password" autocomplete="off"></div><div class="button-row"><button id="connect-button" class="primary" type="submit">'+(ready?'Reconnect':'Connect')+'</button>'+(ready?button('Disconnect','disconnect','subtle')+button('Return to journal','nav:journal','subtle'):'')+'</div></form><p id="connection-message" role="status" class="connection-message">'+esc(state.status)+'</p></section></div></div>';
 }
 const PREFERENCE_ROWS={
   confirm_checks:['Confirm checklist submissions','Ask before sending a completed check. When disabled, clicking a check submits it immediately.'],
@@ -369,7 +393,7 @@ function preferenceRow(key){
 function settingsPage(){
   return pageHead('Settings','Local preferences — these do not change your seed.')+
     '<section class="panel settings-panel"><h2>Confirmations</h2>'+preferenceRow('confirm_checks')+preferenceRow('confirm_shop_purchases')+'</section>'+
-    '<section class="panel settings-panel"><h2>Layout</h2>'+preferenceRow('show_truck_inventory')+preferenceRow('hide_starter_equipment')+preferenceRow('show_activity_log')+preferenceRow('dark_mode')+'</section>'+
+    '<section class="panel settings-panel"><h2>Layout</h2>'+preferenceRow('show_truck_inventory')+preferenceRow('hide_starter_equipment')+preferenceRow('show_activity_log')+preferenceRow('dark_mode')+'<label class="preference-row"><span><b>Truck equipment image size</b><small>Adjust the equipment icons in the truck inventory.</small></span><span class="icon-size-control"><input type="range" id="truck-icon-size" min="24" max="80" step="4" value="'+preferences.truck_icon_size+'" aria-label="Truck equipment image size"><output id="truck-icon-size-value">'+preferences.truck_icon_size+' px</output></span></label></section>'+
     '<div class="button-row settings-footer">'+button('Restore defaults','reset-preferences','subtle')+'<span class="note" role="status" id="settings-status">'+(settingsSaving?'Saving…':'Preferences are saved on this computer.')+'</span></div>';
 }
 async function savePreferences(data){
@@ -416,7 +440,7 @@ async function refresh(force=false){
     const data=await api('state');const serialized=JSON.stringify(data);
     const wasReady=connectionWasReady;
     state=data;connectionWasReady=state.ready;
-    if(data.preferences&&!dragging&&!layoutSaving&&!settingsSaving&&JSON.stringify(data.preferences)!==JSON.stringify(preferences)){preferences={...DEFAULT_PREFERENCES,...data.preferences};applyPreferences();if(page==='settings')render();}
+    if(data.preferences&&!dragging&&!layoutSaving&&!settingsSaving&&!iconSizing&&JSON.stringify(data.preferences)!==JSON.stringify(preferences)){preferences={...DEFAULT_PREFERENCES,...data.preferences};applyPreferences();if(page==='settings')render();}
     updateHeader();renderActivity();renderTruck();renderRemaining();
     if(panelRole==='truck'||panelRole==='activity'){previous=serialized;initialLoad=false;return;}
     if(panelRole==='journal'){initialLoad=false;page='journal';if(serialized!==previous||force)render();previous=serialized;return;}
@@ -445,7 +469,7 @@ function yamlSetting(key,row){
   return '<div class="yaml-setting"><div><label for="opt-'+key+'">'+esc(row.display_name||key)+'</label><div class="setting-hint">'+esc(row.description||'')+'</div></div>'+control+'</div>';
 }
 async function renderYaml(){
-  if(!options){try{options=await api('options');documentYaml=structuredClone(options.defaults);}catch(e){toast(e.message,true);return;}}
+  if(!options){try{options=await api('options');documentYaml=structuredClone(options.saved||options.defaults);}catch(e){toast(e.message,true);return;}}
   if(page!=='yaml')return;
   const groups={};
   Object.entries(options.schema).forEach(([key,row])=>(groups[row.group||'Other']??=[]).push(yamlSetting(key,row)));
@@ -456,14 +480,18 @@ async function renderYaml(){
   $('#yaml-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>100000)throw Error('YAML file too large');const res=await api('yaml/import',{text:await file.text()});documentYaml=res.document;await renderYaml();toast('YAML imported');}catch(err){toast(err.message,true);}});
   await updateYaml();
 }
-let yamlGeneration=0;
+let yamlGeneration=0,yamlSaveQueue=Promise.resolve();
 async function updateYaml(){
   const generation=++yamlGeneration;
-  try{const response=await api('yaml/export',{document:documentYaml});if(generation!==yamlGeneration)return;yamlText=response.yaml;if($('#yaml-output'))$('#yaml-output').value=yamlText;if($('#yaml-validation'))$('#yaml-validation').textContent='Valid · Ready for Archipelago generation';}
+  const document=structuredClone(documentYaml);
+  const task=yamlSaveQueue.then(()=>api('yaml/export',{document,save:true}));
+  yamlSaveQueue=task.catch(()=>{});
+  try{const response=await task;if(generation!==yamlGeneration)return;yamlText=response.yaml;if($('#yaml-output'))$('#yaml-output').value=yamlText;if($('#yaml-validation'))$('#yaml-validation').textContent='Valid · Saved locally · Ready for Archipelago generation';}
   catch(e){if(generation!==yamlGeneration)return;yamlText='';if($('#yaml-output'))$('#yaml-output').value='';if($('#yaml-validation'))$('#yaml-validation').textContent=e.message;}
 }
 document.addEventListener('input',e=>{
  const el=e.target;
+ if(page==='settings'&&el.id==='truck-icon-size'){iconSizing=true;preferences.truck_icon_size=Number(el.value);$('#truck-icon-size-value').textContent=el.value+' px';resizeLayout();return;}
  if(page==='journal'&&el.dataset.search){
    searches[el.dataset.search]=el.value;
    refreshCollection(el.dataset.search);
@@ -475,6 +503,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target;
+ if(page==='settings'&&el.id==='truck-icon-size'){iconSizing=false;savePreferences({truck_icon_size:Number(el.value)});return;}
  if(page==='settings'&&Object.hasOwn(PREFERENCE_ROWS,el.dataset.preference)){
    savePreferences({[el.dataset.preference]:el.checked});
  }
@@ -510,12 +539,12 @@ document.addEventListener('click',async e=>{
  if(!action&&!b.dataset.check&&!b.dataset.buy&&!b.dataset.hint)return;
  if(busy)return;busy=true;
  try{
-   if(b.dataset.hint){const item=b.dataset.hint;if(!state?.hint?.items.includes(item))return;const cost=state.mode==='demo'||state.hint.cost===0?'This hint is free.':'The room may spend hint points'+(item==='Progressive Difficulty'?' for multiple copies':'')+'.';if(!confirm('Request hint for '+cleanItem(item)+'? '+cost))return;await api('hint',{item});toast(state.mode==='demo'?'Practice hint added to activity log':'Hint requested. Check the activity log.');}
-   else if(b.dataset.check){const r=state.checks.find(x=>x.id===Number(b.dataset.check));if(!r||!checkConfirmation(r.categories.includes('Victory Contracts')?'Confirm '+r.map+' — '+r.title+' completed?':'Confirm completed objective: '+r.name+'?','confirm_checks'))return;await api('check',{id:r.id});toast(state.mode==='demo'?'Demo check completed':'Check submitted; awaiting receipt');}
-   else if(b.dataset.buy){const r=state.shop.find(x=>x.id===Number(b.dataset.buy));if(!r||!checkConfirmation('Spend '+r.price+' Phasmocoin on '+r.item+' for '+(r.remote?r.recipient_name:'yourself')+'?','confirm_shop_purchases'))return;await api('buy',{id:r.id});toast(state.mode==='demo'?'Demo purchase completed':'Purchase submitted; awaiting receipt');}
-   else if(action==='goal'){if(!confirm('Submit victory and release all remaining checks? The room host controls whether release is permitted.'))return;await api('goal',{});toast('Victory submitted');}
+   if(b.dataset.hint){const item=b.dataset.hint;if(!state?.hint?.items.includes(item))return;const cost=state.mode==='demo'||state.hint.cost===0?'This hint is free.':'The room may spend hint points'+(item==='Progressive Difficulty'?' for multiple copies':'')+'.';if(!await confirmAction('Request hint for '+cleanItem(item)+'? '+cost,'Request hint','Request hint'))return;await api('hint',{item});toast(state.mode==='demo'?'Practice hint added to activity log':'Hint requested. Check the activity log.');}
+   else if(b.dataset.check){const r=state.checks.find(x=>x.id===Number(b.dataset.check));if(!r||!await checkConfirmation(r.categories.includes('Victory Contracts')?'Confirm '+r.map+' — '+r.title+' completed?':'Confirm completed objective: '+r.name+'?','confirm_checks'))return;await api('check',{id:r.id});toast(state.mode==='demo'?'Demo check completed':'Check submitted; awaiting receipt');}
+   else if(b.dataset.buy){const r=state.shop.find(x=>x.id===Number(b.dataset.buy));if(!r||!await checkConfirmation('Spend '+r.price+' Phasmocoin on '+r.item+' for '+(r.remote?r.recipient_name:'yourself')+'?','confirm_shop_purchases'))return;await api('buy',{id:r.id});toast(state.mode==='demo'?'Demo purchase completed':'Purchase submitted; awaiting receipt');}
+   else if(action==='goal'){if(!await confirmAction('Submit victory and release all remaining checks? The room host controls whether release is permitted.','Submit victory','Submit victory'))return;await api('goal',{});toast('Victory submitted');}
    else if(action==='disconnect'){await api('disconnect',{});await refresh(true);setPage('connection');toast('Disconnected');return;}
-   else if(action==='yaml-reset'){if(!confirm('Reset all YAML options to the current defaults?'))return;documentYaml=structuredClone(options.defaults);await renderYaml();return;}
+   else if(action==='yaml-reset'){if(!await confirmAction('Reset all YAML options to the current defaults?','Reset YAML options','Reset'))return;documentYaml=structuredClone(options.defaults);await renderYaml();return;}
    else if(action==='yaml-import'){if(desktopMode){const result=await desktopApi().load_yaml();if(result){documentYaml=result;await renderYaml();toast('YAML imported');}}else $('#yaml-file').click();return;}
    else if(action==='yaml-download'||action==='yaml-copy'){await updateYaml();if(!yamlText)throw Error('Fix the YAML options before exporting.');if(action==='yaml-copy'){await navigator.clipboard.writeText(yamlText);toast('YAML copied');}else if(desktopMode){if(await desktopApi().save_yaml(documentYaml))toast('YAML saved');}else{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([yamlText],{type:'text/yaml'}));link.download=(documentYaml.name.replace(/[^a-z0-9_-]/gi,'_')||'PhasmoPlayer')+'.yaml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);toast('YAML downloaded');}return;}
    await refresh(true);
@@ -524,25 +553,26 @@ document.addEventListener('click',async e=>{
 document.addEventListener('pointerdown',e=>{
   const handle=e.target.closest('[data-resize]');if(!handle||panelRole||e.button!==0)return;
   e.preventDefault();const side=handle.dataset.resize;
-  const dock=$(side==='truck'?'#truck-inventory':'#activity-dock');
-  journalFloor=Math.max(journalFloor,Math.floor($('#main-content').getBoundingClientRect().width));
-  dragging={side,start:e.screenX??e.clientX,width:dock.getBoundingClientRect().width,original:preferences[side+'_width']};
+  const dock=$(side==='truck'?'#truck-inventory':side==='activity'?'#activity-dock':'#main-content');
+  if(side!=='journal')journalFloor=Math.max(journalFloor,Math.floor($('#main-content').getBoundingClientRect().width));
+  dragging={side,start:e.screenX??e.clientX,width:dock.getBoundingClientRect().width,original:preferences[side+'_width'],changed:false};
   handle.setPointerCapture?.(e.pointerId);document.body.classList.toggle('resizing',true);
 });
-document.addEventListener('pointermove',e=>{if(!dragging)return;resizeSide(dragging.side,dragging.width+(dragging.side==='truck'?-1:1)*((e.screenX??e.clientX)-dragging.start));});
+document.addEventListener('pointermove',e=>{if(!dragging)return;const travel=(e.screenX??e.clientX)-dragging.start;if(!travel&&!dragging.changed)return;dragging.changed=true;resizeSide(dragging.side,dragging.width+(dragging.side==='truck'?-1:1)*travel);});
 async function finishResize(){
-  if(!dragging)return;const {side,width}=dragging;dragging=null;document.body.classList.toggle('resizing',false);
+  if(!dragging)return;const {side,width,changed}=dragging;dragging=null;document.body.classList.toggle('resizing',false);
+  if(!changed)return;
   await persistWidth(side);
   const delta=Math.round(preferences[side+'_width']-width);
-  if(desktopMode&&delta){try{await desktopApi().resize_dock(side,Math.max(-430,Math.min(430,delta)));}catch(e){toast(e.message,true);}}
+  if(desktopMode&&delta){try{await desktopApi().resize_dock(side,Math.max(-1360,Math.min(1360,delta)));}catch(e){toast(e.message,true);}}
 }
 document.addEventListener('pointerup',finishResize);
 document.addEventListener('pointercancel',finishResize);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeRemaining();return;}
   const side=e.target.dataset?.resize;if(!side||!['ArrowLeft','ArrowRight'].includes(e.key))return;
-  e.preventDefault();journalFloor=Math.max(journalFloor,Math.floor($('#main-content').getBoundingClientRect().width));
-  const old=preferences[side+'_width'];resizeSide(side,old+(e.key==='ArrowRight'?20:-20)*(side==='truck'?-1:1));persistWidth(side);
+  e.preventDefault();if(side!=='journal')journalFloor=Math.max(journalFloor,Math.floor($('#main-content').getBoundingClientRect().width));
+  const old=preferences[side+'_width']||(side==='journal'?Math.round($('#main-content').getBoundingClientRect().width):0);resizeSide(side,old+(e.key==='ArrowRight'?20:-20)*(side==='truck'?-1:1));persistWidth(side);
   const delta=preferences[side+'_width']-old;
   if(desktopMode&&delta){try{desktopApi().resize_dock(side,delta).catch(e=>toast(e.message,true));}catch(e){toast(e.message,true);}}
 });

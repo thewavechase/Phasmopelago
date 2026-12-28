@@ -44,6 +44,18 @@ async def main():
                 assert (await page.locator('.truck-image').bounding_box())['width']>old_truck+40
                 assert (await page.locator('#main-content').bounding_box())['width']>=main_width-2
                 assert await page.evaluate("preferences.truck_width")>=old+40
+                await expect(page.locator('#truck-hint-summary')).to_be_visible()
+                assert await page.locator('.map-tile').count()==len(journal.snapshot()['maps'])
+                assert await page.locator('.map-list').evaluate('(el)=>el.scrollHeight<=el.clientHeight+1')
+                assert await page.locator('[data-list=ghosts]').evaluate('(el)=>el.scrollHeight<=el.clientHeight+1')
+                center=page.locator('[data-resize=journal]')
+                before=(await page.locator('#main-content').bounding_box())['width']
+                await center.focus()
+                await page.keyboard.press('ArrowRight')
+                await asyncio.sleep(.2)
+                assert (await page.locator('#main-content').bounding_box())['width']>=before+15
+                await page.keyboard.press('ArrowLeft')
+                await asyncio.sleep(.2)
                 await page.locator('#truck-inventory [data-action=remaining]').click()
                 remaining=page.locator('#remaining-panel')
                 await expect(remaining).to_be_visible()
@@ -53,8 +65,12 @@ async def main():
                 count_before=journal.phasmo_counts().copy()
                 hint=remaining.locator('[data-hint]').first
                 name=await hint.get_attribute('data-hint')
-                page.once('dialog',lambda d:d.accept())
                 await hint.click()
+                await expect(page.locator('#confirmation')).to_be_visible()
+                await page.locator('#confirmation button[value=cancel]').click()
+                assert journal.phasmo_counts()==count_before
+                await hint.click()
+                await page.locator('#confirm-accept').click()
                 await expect(page.locator('#activity-body')).to_contain_text('Practice hint: '+name)
                 assert journal.phasmo_counts()==count_before
                 await expect(page.locator('#activity-body .activity-row').last).to_contain_text('Practice hint')
@@ -100,6 +116,11 @@ async def main():
                 assert 'Recipient: You' not in await page.locator('#page').inner_text()
                 assert 'Always open' not in await page.locator('#page').inner_text()
                 await page.locator('.nav[data-page=settings]').click()
+                slider=page.locator('#truck-icon-size')
+                await slider.fill('56')
+                await slider.dispatch_event('change')
+                await expect(page.locator('#truck-icon-size-value')).to_have_text('56 px')
+                await expect(page.locator('#workspace')).to_have_css('--truck-icon-size','56px')
                 await page.locator('#pref-dark_mode').check()
                 await expect(page.locator('body')).to_have_class('dark-mode')
                 await page.locator('.nav[data-page=journal]').click()
@@ -112,6 +133,13 @@ async def main():
                 await page.locator('.nav[data-page=journal]').click()
                 if shot_dir:
                     await page.screenshot(path=str(Path(shot_dir)/'journal-light.png'),full_page=False)
+                await page.locator('.nav[data-page=yaml]').click()
+                await page.locator('#yaml-name').fill('ChaseTest')
+                await expect(page.locator('#yaml-validation')).to_contain_text('Saved locally')
+                await page.reload()
+                await page.locator('.nav[data-page=yaml]').click()
+                await expect(page.locator('#yaml-name')).to_have_value('ChaseTest')
+                await page.locator('.nav[data-page=journal]').click()
                 await page.set_viewport_size({'width':390,'height':844})
                 await expect(page.locator('#truck-toggle')).to_be_visible()
                 await page.locator('#truck-toggle').click()

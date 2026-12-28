@@ -49,7 +49,7 @@ def self_test(desktop):
                 state=json.load(response)
             assert state['ready'] and state['mode']=='demo' and state['gear'] and state['maps']
             assert state['hint']['items']
-            for asset in ('','app.js','style.css','art/maps.webp','art/phasmocoin.webp','art/equipment.webp','art/truck.webp'):
+            for asset in ('','app.js','style.css','art/maps.webp','art/phasmocoin.webp','art/equipment.webp','art/truck.webp','art/phasmopelago.webp'):
                 with urllib.request.urlopen(base+asset,timeout=10) as result:
                     assert result.status==200 and result.read(20)
             logging.info('Packaged backend and assets verified.')
@@ -99,6 +99,17 @@ def self_test(desktop):
                         time.sleep(.2)
                     else:
                         raise RuntimeError('Truck image or inventory icons did not render: '+str(truck))
+                    logo=window.evaluate_js("Boolean(document.querySelector('.brand-icon')?.complete && document.querySelector('.brand-icon')?.naturalWidth)")
+                    assert logo,'Phasmopelago emblem did not render'
+                    # Test the styled confirmation rather than a system dialog.
+                    window.evaluate_js("void confirmAction('Verify the confirmation popup','Test','Confirm').then(v=>document.documentElement.dataset.confirmSmoke=String(v))")
+                    assert window.evaluate_js("document.querySelector('#confirmation').open")
+                    window.evaluate_js("document.querySelector('#confirmation').close('cancel')")
+                    deadline=time.monotonic()+4
+                    while time.monotonic()<deadline:
+                        if window.evaluate_js("document.documentElement.dataset.confirmSmoke || ''")=='false':break
+                        time.sleep(.1)
+                    else:raise RuntimeError('Styled confirmation did not cancel correctly.')
                     logging.info('Rendered truck details: %s',truck)
                     logging.info('Native Journal window, JS bridge and visible truck inventory verified.')
                     verified.append(True)

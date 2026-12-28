@@ -11,7 +11,7 @@
     "victory_goal": 1,
     "victory_difficulty": 3,
     "victory_perfect_investigation": true,
-    "maps_required": 6,
+    "maps_required": 5,
     "souls_required": 15,
     "extra_souls": 10,
     "shop_enabled": true,
@@ -85,7 +85,7 @@
       "6 Tanglewood Drive",
       "Nell's Diner"
     ],
-    "phasmo_required_wins": 6,
+    "phasmo_required_wins": 5,
     "phasmo_goal_target": 15,
     "phasmo_goal_description": "Collect 15 Souls",
     "phasmo_shop_stock": [

@@ -419,6 +419,10 @@ class ManualWorld(World):
         from .shop.affordability import reserve_solo_shop_route
         reserve_solo_shop_route(self, progitempool, fill_locations)
 
+    def post_fill(self):
+        from .shop.stock import prune_unused_shop_slots
+        prune_unused_shop_slots(self)
+
     def fill_slot_data(self):
         slot_data = before_fill_slot_data({}, self, self.multiworld, self.player)
 

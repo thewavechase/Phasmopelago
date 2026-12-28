@@ -85,6 +85,7 @@ async def main():
     # Verify YAML export and starting defaults match current real options.
     doc=Y.defaults(); assert doc[K.GAME_NAME]['start_with_media_equipment']
     assert doc[K.GAME_NAME]['victory_perfect_investigation']
+    assert doc[K.GAME_NAME]['progressive_difficulty'] and doc[K.GAME_NAME]['maps_required']==5
     assert doc[K.GAME_NAME]['victory_difficulty']=='nightmare'
     assert Y.load_yaml(Y.dump_yaml(doc))==doc
     doc[K.GAME_NAME]['victory_goal']='souls';doc[K.GAME_NAME]['souls_required']=22
@@ -122,10 +123,10 @@ async def main():
         except urllib.error.HTTPError as e:assert e.code==404
         else:raise AssertionError('Unlisted asset allowed')
         assert json.loads(await asyncio.to_thread(request,'api/preferences'))['preferences']==P.DEFAULTS
-        saved={**P.DEFAULTS,'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_width':410,'activity_width':370}
-        assert json.loads(await asyncio.to_thread(request,'api/preferences',{'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_width':410,'activity_width':370}))['preferences']==saved
+        saved={**P.DEFAULTS,'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_width':410,'activity_width':370,'journal_width':920,'truck_icon_size':56}
+        assert json.loads(await asyncio.to_thread(request,'api/preferences',{'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_width':410,'activity_width':370,'journal_width':920,'truck_icon_size':56}))['preferences']==saved
         assert P.Preferences(prefs_path).get()==saved
-        for payload in ({'confirm_shop_purchases':'false'},{'unknown':False},{},{'truck_width':-1},{'activity_width':True},{'truck_width':999999}):
+        for payload in ({'journal_width':5000},{'truck_icon_size':12},{'confirm_shop_purchases':'false'},{'unknown':False},{},{'truck_width':-1},{'activity_width':True},{'truck_width':999999}):
             try: await asyncio.to_thread(request,'api/preferences',payload)
             except urllib.error.HTTPError as e: assert e.code==400
             else: raise AssertionError('Invalid preference accepted')
@@ -152,6 +153,10 @@ async def main():
         assert json.loads(await asyncio.to_thread(request,'api/options'))['defaults']==Y.defaults()
         exported=json.loads(await asyncio.to_thread(request,'api/yaml/export',{'document':doc}))['yaml']
         assert Y.load_yaml(exported)==doc
+        assert json.loads(await asyncio.to_thread(request,'api/options'))['saved'] is None
+        await asyncio.to_thread(request,'api/yaml/export',{'document':doc,'save':True})
+        assert P.Preferences(prefs_path).get_yaml()==doc
+        assert json.loads(await asyncio.to_thread(request,'api/options'))['saved']==doc
         for alias,n in [('normal',50),('disabled',0),('extreme',99)]:
             import yaml
             alias_doc=Y.defaults();alias_doc[K.GAME_NAME]['progression_balancing']=alias

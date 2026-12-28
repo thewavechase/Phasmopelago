@@ -15,7 +15,7 @@ from .preferences import Preferences
 
 ASSETS = Path(__file__).with_name('static')
 ART=('equipment','journal-paper','parchment','equipment-revised','truck','maps',
-     'archipelago','motion-sensor','dots-projector','thermometer','spirit-igniter','phasmocoin')
+     'archipelago','motion-sensor','dots-projector','thermometer','spirit-igniter','phasmocoin','phasmopelago')
 MIME = {'/':'text/html; charset=utf-8','/style.css':'text/css; charset=utf-8',
         '/app.js':'text/javascript; charset=utf-8',
         **{f'/art/{n}.webp':'image/webp' for n in ART}}
@@ -52,7 +52,7 @@ def start_http(journal, loop, preferences_path=None):
                 return self.respond(200,(ASSETS/ASSET_NAMES[path]).read_bytes(),MIME[path],
                                     'private, max-age=86400' if path.startswith('/art/') else 'no-store')
             if path=='/api/options':
-                return self.respond(200,{'schema':OPTIONS,'defaults':defaults()})
+                return self.respond(200,{'schema':OPTIONS,'defaults':defaults(),'saved':preferences.get_yaml()})
             if path=='/api/preferences':
                 return self.respond(200,{'preferences':preferences.get()})
             if path=='/api/state':
@@ -94,7 +94,7 @@ def start_http(journal, loop, preferences_path=None):
                     elif path=='/api/yaml/import':
                         return {'document':load_yaml(data.get('text',''))}
                     elif path=='/api/yaml/export':
-                        return {'yaml':dump_yaml(data.get('document'))}
+                        return {'yaml':preferences.save_yaml(data.get('document')) if data.get('save') is True else dump_yaml(data.get('document'))}
                     else:
                         raise ValueError('Unknown action.')
                     return {'ok':True}
@@ -114,7 +114,7 @@ def start_http(journal, loop, preferences_path=None):
 async def main_async(open_browser=True):
     journal=Journal()
     server,url=start_http(journal,asyncio.get_running_loop())
-    print('Phasmopelago Journal 2.0 Alpha 10\n'+url+'\nPress Ctrl+C to close.',flush=True)
+    print('Phasmopelago Journal 2.0 Alpha 11\n'+url+'\nPress Ctrl+C to close.',flush=True)
     if open_browser:
         await asyncio.to_thread(webbrowser.open,url)
     try:

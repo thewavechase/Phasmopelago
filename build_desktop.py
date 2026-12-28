@@ -8,7 +8,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parent
 NAME='Phasmopelago Journal'
-VERSION='2.0.0-alpha10'
+VERSION='2.0.0-alpha11'
 PACKAGE=ROOT/'phasmophobia_manual'
 
 def main():
@@ -30,7 +30,7 @@ def main():
     dist=ROOT/'dist'
     subprocess.run([
         sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed',
-        '--name',NAME,'--distpath',str(dist),'--workpath',str(work/'work'),
+        '--name',NAME,'--icon',str(PACKAGE/'journal'/'static'/'art'/'phasmopelago.ico'),'--distpath',str(dist),'--workpath',str(work/'work'),
         '--specpath',str(work),'--add-data',str(payload)+os.pathsep+'phasmophobia_manual',
         '--hidden-import','yaml','--collect-all','websockets','--collect-all','webview',
         '--hidden-import','webview.platforms.winforms','--hidden-import','webview.platforms.edgechromium',
@@ -61,7 +61,7 @@ def main():
         'Full custom server addresses are supported.\n'
         'Requires Microsoft Edge WebView2 Runtime (normally present on Windows 11).\n'
         'This is a single-executable preview; it is not code signed.\n'
-        'Use your existing v1.9 APWorld; no game IDs or seed options have changed.\n'
+        'Install the updated APWorld and generate a new seed to use the new defaults and coin-free shop. Existing v1.9 rooms remain compatible.\n'
         'Closing the main window closes the detached windows and disconnects the room.\n'
         'If the downloaded file is blocked, check Properties on this ZIP before extracting.\n'
         'If launch fails, see %LOCALAPPDATA%\\Phasmopelago Journal\\desktop.log.\n',

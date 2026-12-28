@@ -20,11 +20,14 @@ jobs:
       - run: python -m tests.journal
       - run: python -m tests.journal_demo
       - run: python -m tests.journal_desktop
+      - run: python -m tests.journal_frontend_fixture > fixture.json
+        shell: bash
+      - run: node tests/journal_frontend.js fixture.json
       - run: python -m scripts.protocol_ids
       - run: python build_desktop.py
       - uses: actions/upload-artifact@v4
         with:
           name: Phasmopelago-Journal-Windows-x64
-          path: dist/Phasmopelago_Journal_v2.0.0-alpha10_Windows_x64.zip
+          path: dist/Phasmopelago_Journal_v2.0.0-alpha11_Windows_x64.zip
           compression-level: 0
           if-no-files-found: error

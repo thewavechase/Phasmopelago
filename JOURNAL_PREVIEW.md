@@ -1,6 +1,6 @@
-# Phasmopelago Journal — 2.0 alpha 10
+# Phasmopelago Journal — 2.0 alpha 11 (development)
 
-A standalone companion for Phasmophobia (Manual) Archipelago, built on the v1.9.0 generator. **This is not a new APWorld release.** Your current v1.9 APWorld and seeds are unchanged.
+A standalone companion for Phasmophobia (Manual) Archipelago. Alpha 11 includes a revised APWorld for new seeds; the Journal remains compatible with existing v1.9 rooms. The stable release remains unchanged until explicitly published.
 
 ## Quick start (Windows)
 
@@ -9,6 +9,15 @@ A standalone companion for Phasmophobia (Manual) Archipelago, built on the v1.9.
 3. Once connected and synchronized, the Journal opens automatically. Use the connection indicator to disconnect or reconnect.
 
 For source-based browser use only, install requirements-journal.txt with Python and run launch_journal.py (or Start_Journal.bat on Windows). This runs an authenticated loopback-only server. The printed local URL is private. No hosting account is needed.
+
+## Alpha 11 — layout, options and shop cleanup (in development)
+
+- Resize all three docked panels independently. Equipment icon size is adjustable in Settings. Map and discovery lists no longer have internal scroll containers; ghost checks display in two side-by-side columns (one on very narrow screens).
+- Unselected unlocked maps with an accessible check are tinted blue; selected unlocked maps remain green, locked maps remain red. Difficulty icons use white skulls on black.
+- Hint points are visible in the truck above Remaining Equipment. The native browser confirmation is replaced with a parchment dialog that honors confirmation preferences and dark mode.
+- The YAML editor automatically saves the latest valid document on the computer, including imported values; Reset defaults restores the new defaults. Progressive Difficulty is enabled by default, and Map Wins requires five perfect Nightmare investigations.
+- Temporary filler for unused multiworld shop slots is removed from the generated location and item pool before progression balancing; no Phasmocoin listings survive in new seeds. Old rooms retain their original checks.
+- The supplied final Phasmopelago emblem is used unchanged in the interface and as the Windows application icon. The application and APWorld are preview builds until explicitly published.
 
 ## Alpha 10 — streamlined live connection
 
@@ -124,7 +133,7 @@ node tests/journal_frontend.js journal-test-state.json
 python -m tests.journal_browser
 ```
 
-The Journal implementation resides in `phasmophobia_manual/journal/`: shared catalog, session, activity name resolution, demo planning, YAML editor, HTTP bridge, and frontend static files. All original world generation modules and data are unchanged from v1.9.0. The repository's existing generation tests and release process remain available independently. Do not build or publish a 2.0 APWorld until the new client has been playtested and release integration is explicitly approved.
+The Journal implementation resides in `phasmophobia_manual/journal/`: shared catalog, session, activity name resolution, demo planning, YAML editor, HTTP bridge, and frontend static files. The Alpha 11 generator changes preserve existing game/item/location IDs but intentionally change defaults and remove unused shop slots in newly generated seeds. The repository's existing generation tests and release process remain available independently. Do not build or publish a 2.0 APWorld until the new client has been playtested and release integration is explicitly approved.
 
 ## Next milestones
 

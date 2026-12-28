@@ -16,6 +16,7 @@ def main():
     sync_docs()
     files = sorted(
         p for p in PACKAGE.rglob("*") if p.is_file()
+        and "journal" not in p.relative_to(PACKAGE).parts
         and "__pycache__" not in p.parts and p.suffix not in {".pyc", ".pyo"}
     )
     for path in files:

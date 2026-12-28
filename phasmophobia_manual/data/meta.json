@@ -13,7 +13,7 @@
     "apworld_description": [
       "Phasmophobia (Manual): customizable investigations, equipment unlocks and map pools.",
       "Spend Phasmocoin on visible, randomized permanent unlocks. Choose distinct Nightmare map victories or collect Souls.",
-      "Default: six Nightmare wins in a ten-map pool, two starting maps and three starting optional tools."
+      "Default: five perfect Nightmare wins in a ten-map pool, two starting maps, three starting optional tools plus the media tools, and progressive difficulty unlocks."
     ],
     "web": {
       "_comment": "for more info check github https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/world%20api.md#webworld-class",

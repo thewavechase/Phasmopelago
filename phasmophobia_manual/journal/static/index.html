@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phasmopelago Journal · 2.0 Alpha 10</title>
+<title>Phasmopelago Journal · 2.0 Alpha 11</title>
+<link rel="icon" type="image/webp" href="/art/phasmopelago.webp">
 <link rel="stylesheet" href="/style.css">
 <script defer src="/app.js"></script>
 </head>
@@ -10,7 +11,7 @@
 <div class="app">
 <header class="topbar">
   <div class="header-inner">
-    <div class="wordmark" aria-label="Phasmopelago Journal"><span class="brand-icon" aria-hidden="true">✦</span><div><b>PHASMO<span class="mint">PELAGO</span></b><small>JOURNAL</small></div></div>
+    <div class="wordmark" aria-label="Phasmopelago Journal"><img class="brand-icon" src="/art/phasmopelago.webp" alt=""><div><b>PHASMO<span class="mint">PELAGO</span></b><small>JOURNAL</small></div></div>
     <nav class="tabs" aria-label="Main navigation">
       <button data-page="journal" class="nav active">Journal</button>
       <button data-page="shop" class="nav">Shop <span id="shop-badge" class="nav-count">–</span></button>
@@ -32,10 +33,11 @@
       <div id="truck-cargo" class="truck-cargo" aria-label="Unlocked equipment"><span class="truck-empty">Connect to load equipment</span></div>
     </div>
   </div>
+  <div id="truck-hint-summary" class="hint-summary truck-hint-summary" hidden></div>
   <button class="secondary truck-equipment-link" data-action="remaining" aria-expanded="false" aria-controls="remaining-panel">Remaining Equipment</button>
 <div class="resize-handle resize-truck" data-resize="truck" role="separator" tabindex="0" aria-label="Resize truck and journal" aria-orientation="vertical"></div>
 </aside>
-<main id="main-content" tabindex="-1"><div id="page"><div class="empty">Opening your journal…</div></div></main>
+<main id="main-content" tabindex="-1"><div id="page"><div class="empty">Opening your journal…</div></div><div class="resize-handle resize-journal" data-resize="journal" role="separator" tabindex="0" aria-label="Resize journal width" aria-orientation="vertical"></div></main>
 <aside class="activity-dock" id="activity-dock" aria-label="Persistent activity log">
   <div class="activity-dock-head">
     <h2>Activity log</h2><button class="panel-pop" title="Pop out activity log" aria-label="Pop out activity log" data-action="pop:activity">↗</button><button id="activity-toggle" data-action="toggle-activity" class="subtle activity-toggle" aria-expanded="false" aria-controls="activity-body">Expand</button>
@@ -46,9 +48,17 @@
 <div class="resize-handle resize-activity" data-resize="activity" role="separator" tabindex="0" aria-label="Resize activity log and journal" aria-orientation="vertical"></div>
 </aside>
 </div>
-<footer class="footer"><span>Phasmopelago · Phasmophobia Archipelago</span><span>2.0 Alpha 10</span></footer>
+<footer class="footer"><span>Phasmopelago · Phasmophobia Archipelago</span><span>2.0 Alpha 11</span></footer>
 </div>
 <aside id="remaining-panel" class="remaining-panel" aria-label="Remaining equipment and difficulties" hidden><div class="remaining-head"><h2>Remaining Equipment</h2><button class="panel-pop" data-action="close-remaining" aria-label="Close remaining equipment">×</button></div><div id="remaining-content"></div></aside>
+<dialog id="confirmation" class="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+  <div class="confirmation-heading"><h2 id="confirm-title">Confirm action</h2></div>
+  <p id="confirm-message"></p>
+  <form method="dialog" class="confirmation-buttons">
+    <button class="subtle" value="cancel" autofocus>Cancel</button>
+    <button class="primary" id="confirm-accept" value="ok">Confirm</button>
+  </form>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

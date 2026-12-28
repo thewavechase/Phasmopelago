@@ -12,7 +12,7 @@ from tests.options import config
 
 def cases():
     for seed in range(16):
-        yield seed, {}, 1 + seed % 5, seed % 4 == 0
+        yield seed, {"maps_required": 6, "progressive_difficulty": False}, 1 + seed % 5, seed % 4 == 0
     for seed in range(16, 80):
         r = random.Random(seed)
         values = dict(

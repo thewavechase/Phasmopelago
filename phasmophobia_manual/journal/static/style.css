@@ -497,12 +497,60 @@ a{color:var(--accent)}
 
 /* Dock resizing changes the total layout width instead of shrinking the journal. */
 @media(min-width:1131px){
-  .workspace{grid-template-columns:minmax(0,var(--truck-width,310px)) minmax(var(--journal-floor,0px),1fr) minmax(0,var(--activity-width,330px));min-width:var(--workspace-floor,0px)}
-  .workspace.hide-truck{grid-template-columns:minmax(var(--journal-floor,0px),1fr) minmax(0,var(--activity-width,330px))}
-  .workspace.hide-activity{grid-template-columns:minmax(0,var(--truck-width,310px)) minmax(var(--journal-floor,0px),1fr)}
-  .workspace.hide-truck.hide-activity{grid-template-columns:minmax(var(--journal-floor,0px),1fr)}
+  .workspace{grid-template-columns:minmax(0,var(--truck-width,310px)) var(--journal-track,minmax(var(--journal-floor,0px),1fr)) minmax(0,var(--activity-width,330px));min-width:var(--workspace-floor,0px)}
+  .workspace.hide-truck{grid-template-columns:var(--journal-track,minmax(var(--journal-floor,0px),1fr)) minmax(0,var(--activity-width,330px))}
+  .workspace.hide-activity{grid-template-columns:minmax(0,var(--truck-width,310px)) var(--journal-track,minmax(var(--journal-floor,0px),1fr))}
+  .workspace.hide-truck.hide-activity{grid-template-columns:var(--journal-track,minmax(var(--journal-floor,0px),1fr))}
   .resize-truck{right:auto;left:0}.resize-activity{left:auto;right:0}
   .truck-dock{padding:0 0 0 7px}.activity-dock{padding:0 7px 0 0}
 }
 /* Let the truck and stored equipment grow with the inventory panel. */
 .truck-vehicle,.popup .truck-vehicle{width:100%;max-width:none;aspect-ratio:8/15}
+
+/* Alpha 11: accessible compact checklists, adjustable inventory and confirmations. */
+.map-list,.discovery-list{max-height:none;overflow:visible;padding-right:0}
+.map-list{gap:5px}
+.map-tile{min-height:56px;padding:6px 8px;gap:8px}
+.map-tile .map-art{width:46px;height:46px;flex-basis:46px}
+.map-meta small{margin:2px 0}
+.map-meta .meter{height:5px;margin-top:3px}
+.map-tile.available:not(.selected):not(.locked){background:#bed1d9;border-color:#819cae}
+.map-tile.available:not(.selected):not(.locked):hover{background:#afc8d7;border-color:#5e849e}
+.dark-mode .map-tile.available:not(.selected):not(.locked){background:#8ea9b7;border-color:#67879a}
+.discoveries-grid{grid-template-columns:1fr}
+.discovery-list{padding:0 13px}
+.discovery-list[data-list="ghosts"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+.discovery-list[data-list="ghosts"] .check-row{min-height:50px;padding:6px 0;gap:8px}
+.discovery-list[data-list="ghosts"] .check-box{width:32px;height:32px;flex-basis:32px;font-size:20px}
+.discovery-list[data-list="ghosts"] .check-info b{font-size:14px}
+.discovery-list[data-list="ghosts"] .check-info small{font-size:12px;margin-top:1px}
+.discovery-list[data-list="ghosts"] .check-row:last-child{border-bottom:1px solid #bba47c}
+@container(max-width:380px){.discovery-list[data-list="ghosts"]{grid-template-columns:1fr}}
+.difficulty-icon,.offer .difficulty-icon{background:#111;color:#fff;border-color:#111;text-shadow:none}
+.truck-hint-summary{flex:none;padding:3px 12px 0;margin:0;text-align:center;font-size:13px;color:var(--muted)}
+.truck-cargo{display:block;overflow:auto;scrollbar-width:thin;scrollbar-color:#93805f transparent}
+.truck-grid{grid-template-columns:repeat(auto-fit,minmax(min(var(--truck-icon-size,40px),100%),var(--truck-icon-size,40px)));justify-content:center;align-content:start;gap:3px}
+.truck-empty{margin:10px auto}
+.icon-size-control{display:grid;grid-template-columns:minmax(75px,1fr) 48px;align-items:center;gap:8px;width:min(200px,45%);flex:none}
+.icon-size-control input[type=range]{width:100%;accent-color:#697e45}
+.icon-size-control output{text-align:right;font-size:13px;font-weight:650}
+@media(min-width:1131px){
+  .workspace main{position:relative}
+  .resize-journal{right:-6px}
+  .workspace{max-width:max(1900px,var(--workspace-floor,0px))}
+}
+.confirmation{max-width:min(440px,calc(100vw - 32px));width:100%;padding:0;color:var(--text);background:#e8d4af url("/art/parchment.webp") center/cover;border:1px solid #997b4f;border-radius:8px;box-shadow:0 16px 60px #161008bd}
+.confirmation::backdrop{background:#170e0bb5;backdrop-filter:blur(2px)}
+.confirmation-heading{padding:17px 22px 12px;border-bottom:1px solid var(--line);background:#ad895b26}
+.confirmation-heading h2{font:650 24px Georgia,serif;margin:0}
+.confirmation p{margin:0;padding:20px 22px;line-height:1.6;overflow-wrap:anywhere;font-size:16px}
+.confirmation-buttons{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 20px}
+.confirmation-buttons button{min-width:105px;min-height:44px}
+.dark-mode .confirmation{background-color:#b5a481;background-blend-mode:multiply}
+
+@media(max-width:1130px){.truck-dock:not(.expanded) .truck-hint-summary{display:none}.popup .truck-dock .truck-hint-summary:not([hidden]){display:block}}
+
+/* The user's final, unmodified Phasmopelago emblem. */
+.brand-icon{object-fit:contain;width:50px;height:50px;background:#000;border:1px solid #94724d;transform:none;border-radius:6px}
+.connection-emblem{display:block;object-fit:contain;background:#000;border:1px solid #a4875c;border-radius:10px;width:116px;height:116px;margin:0 auto 14px}
+@media(max-width:600px){.brand-icon{width:38px;height:38px}}
