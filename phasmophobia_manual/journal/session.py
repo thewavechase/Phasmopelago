@@ -428,6 +428,27 @@ class Journal(PhasmoSessionMixin):
             await self.send({'cmd':'Say','text':'!hint '+name})
             self.log('Requested hint: '+name, 'hint', item=name, flags=1)
 
+    def journal_can_submit(self, name, *, accessible=None, counts=None):
+        """Manual submission exception, separate from seed and tracker logic."""
+        if not self.server or not self.phasmo_ready:
+            return False
+        if accessible is None:
+            accessible = self.phasmo_accessible(name)
+        if accessible:
+            return True
+        row = LOCATIONS.get(name, {})
+        region = row.get('region')
+        # A contract can roll three objectives using only unlocked equipment.
+        # Keep the logical guarantee (every possible objective tool) intact,
+        # but allow this exact check once the player has actually earned it.
+        if (region in self.phasmo_slot_data.get('phasmo_map_pool', [])
+                and name == region + ' - Complete all 3 optional objectives'
+                and 'Optional Objectives' in row.get('category', [])):
+            if counts is None:
+                counts = self.phasmo_counts()
+            return bool(counts.get(MAP_PREFIX + region, 0))
+        return False
+
     async def perform(self, kind, loc_id=None):
         if not self.phasmo_ready or not self.server:
             raise ValueError('Connect and synchronize before submitting checks.')
@@ -479,7 +500,7 @@ class Journal(PhasmoSessionMixin):
             accepted = self.phasmo_buy(loc_id)
         elif kind == 'check':
             accepted = (not name.startswith(SHOP_PREFIX) and name != GOAL_NAME
-                        and self.phasmo_accessible(name) and self.queue_manual_check(loc_id))
+                        and self.journal_can_submit(name) and self.queue_manual_check(loc_id))
         else:
             raise ValueError('Unknown action.')
         if not accepted:
@@ -541,11 +562,12 @@ class Journal(PhasmoSessionMixin):
             checked = i in self.checked_locations
             pending = i in self.manual_pending_checks
             accessible = bool(ready and self.phasmo_accessible(name))
+            can_submit = self.journal_can_submit(name, accessible=accessible, counts=counts)
             title = name.split(' - ',1)[-1]
             if 'Victory Contracts' in row['category']:
                 title = ('Perfect investigation on ' if slot.get('victory_perfect_investigation') else 'Win on ')+DIFFICULTIES[slot['victory_difficulty']]
             rows.append(dict(id=i,name=name,title=title,map=row['region'],categories=row['category'],
-                checked=checked,pending=pending,accessible=accessible,
+                checked=checked,pending=pending,accessible=accessible,can_submit=can_submit,
                 rng=bool(set(row['category'])&RNG_CATEGORIES),
                 reason='' if checked or accessible else self.reason(row,counts) if ready else 'Not connected'))
         gear = [{'name':g,'type':'Evidence & starter tools' if g in STARTER_GEAR else 'Optional equipment',

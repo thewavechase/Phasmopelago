@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 — Journal hotfix
+
+- Submit the all-three optional objectives check on an unlocked map once earned, even if not all possible objective equipment is unlocked. The logical reachability calculation remains unchanged.
+- Other check restrictions, locked maps, pending receipts, and duplicate checks remain enforced. No APWorld or YAML update, seed regeneration, or server restart is required.
+
 ## 2.0.0 — Phasmopelago and the Journal
 
 - Rebrand to Phasmopelago, with the creator-supplied logo and a portable, standalone Windows x64 Journal. The APWorld filename and internal game ID are unchanged.

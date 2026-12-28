@@ -131,6 +131,33 @@ async def live_contract():
         j.acknowledge([row['id']])
         assert next(x for x in j.snapshot()['checks'] if x['id']==row['id'])['checked']
 
+async def early_objectives():
+    # Separate the exact claim permission from shared reachability, on every
+    # enabled map. Other checks (including perfect map trophies) must not inherit it.
+    for goal in ('maps', 'souls'):
+        j=J.Journal()
+        await j.demo(goal,19)
+        rows=j.snapshot()['checks']
+        candidates=[r for r in rows if r['title']=='Complete all 3 optional objectives']
+        assert len(candidates)==len(j.phasmo_slot_data['phasmo_map_pool'])
+        for r in rows:
+            assert r['can_submit']==(r['accessible'] or (
+                r['title']=='Complete all 3 optional objectives'
+                and bool(j.phasmo_counts()[K.MAP_PREFIX+r['map']])))
+        early=next(r for r in candidates if r['can_submit'] and not r['accessible'])
+        # The underlying generation rule remains closed.
+        assert not R.actual_location_accessible(C.LOCATIONS[early['name']],j.phasmo_slot_data,j.phasmo_counts())
+        # Pending checks are still rejected before any receipt or reward.
+        j.manual_pending_checks.add(early['id'])
+        try:await j.perform('check',early['id'])
+        except ValueError:pass
+        else:raise AssertionError('Pending all-three check accepted')
+        j.manual_pending_checks.remove(early['id'])
+        await j.perform('check',early['id'])
+        assert early['id'] in j.checked_locations
+        await j.disconnect()
+        assert not j.journal_can_submit(early['name'])
+
 def main():
     simulate(D.showcase())
     for goal in ('maps','souls'):
@@ -147,6 +174,7 @@ def main():
         print(f'{goal}: 100 seeds have valid reachable rewards, varied maps, media, gear and shop',flush=True)
     asyncio.run(play())
     asyncio.run(live_contract())
+    asyncio.run(early_objectives())
     print('PASS: showcase, 200 simulated seeds, deterministic replay, map trophies, full demo victory, reroll reset and offline guard.')
 
 if __name__=='__main__':main()

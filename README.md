@@ -6,14 +6,16 @@
 
 > This is a **Manual** integration, not an in-game mod. Checks and unlock restrictions are tracked in Phasmopelago Journal (or the bundled Manual client) and followed by the player. It does not read or modify Phasmophobia's game files.
 
-## Download — v2.0.0
+## Download — v2.0.1
 
-**[Phasmopelago v2.0.0 release](https://github.com/thewavechase/Phasmopelago/releases/tag/v2.0.0)**
+**[Phasmopelago v2.0.1 release](https://github.com/thewavechase/Phasmopelago/releases/tag/v2.0.1)**
 
-- **[Phasmopelago Journal — Windows x64 (recommended)](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.0/Phasmopelago_Journal_v2.0.0_Windows_x64.zip)** — portable companion app, no Python installation required.
+- **[Phasmopelago Journal — Windows x64 (recommended)](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.1/Phasmopelago_Journal_v2.0.1_Windows_x64.zip)** — portable companion app, no Python installation required.
 - **[phasmophobia_manual.apworld](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.0/phasmophobia_manual.apworld)** — Archipelago world for generating seeds.
 - [Example player YAML](./Phasmophobia_Manual.yaml?raw=true) — optional; the Journal includes an options editor.
 - [Full rules and gameplay guide](./RULES.md) · [Changelog](./CHANGELOG.md) · [Journal guide and developer notes](./JOURNAL_PREVIEW.md).
+
+**v2.0.1 Journal hotfix:** all-three optional objectives can be submitted when actually completed on an unlocked map, even before every possible objective tool is unlocked. The APWorld and generation logic are unchanged; reconnect to your existing room.
 
 ## Installation
 
@@ -96,7 +98,7 @@ The world contains 8 non-starting map access items, 9 non-starting optional equi
 
 **Randomized media objectives:** every enabled map rolls one named photo, video and sound task at seed generation. Capture each specified subject once and verify it in the in-game Media journal. Example: Photograph EMF Level 5, Capture thrown object, Record paranormal scream. All required equipment is accounted for, and map-specific props only appear in their allowed maps. Common media is weighted more often and at least one of each map's three tasks is broadly achievable. The optional teammate-death photo/video rolls are disabled by default; seasonal and custom-only captures are excluded. See the [media catalog](./MEDIA_CATALOG.md) for every supported subject and requirement.
 
-All-three optional objective checks and perfect investigation checks require the equipment used by the optional objective pool when randomized. The one-objective check remains accessible with map access alone.
+For generation, all-three optional objective checks and perfect investigation checks require the equipment used by the optional objective pool when randomized. The Journal allows the all-three check on an unlocked map as soon as all three objectives are actually completed with permitted gear. The one-objective check remains accessible with map access alone.
 
 ### Cursed possessions
 

@@ -232,7 +232,7 @@ function noRoom(){
   return '<div class="empty"><h2>Your journal is ready.</h2><p>Connect to an Archipelago room to begin.</p><div class="button-row" style="justify-content:center">'+button('Connect to a room','nav:connection')+'</div></div>';
 }
 function count(rows){return rows.filter(r=>r.checked).length;}
-function available(rows){return rows.filter(r=>r.accessible&&!r.checked&&!r.pending).length;}
+function available(rows){return rows.filter(r=>r.can_submit&&!r.checked&&!r.pending).length;}
 function mapRows(name){return state.checks.filter(r=>r.map===name);}
 const mapImages={
   '6 Tanglewood Drive':0,'42 Edgefield Road':1,'10 Ridgeview Court':2,"Nell's Diner":3,
@@ -246,8 +246,8 @@ function mapThumbnail(name,cls='map-symbol'){
   return Number.isInteger(i)?'<span class="'+cls+' map-art" aria-hidden="true" style="--map-x:'+(i%4)*100/3+'%;--map-y:'+Math.floor(i/4)*100/3+'%"></span>':'<span class="'+cls+'" aria-hidden="true">⌂</span>';
 }
 function mapTile(m){
-  const rows=mapRows(m.name),n=count(rows),availableN=available(rows);
-  return '<button class="map-tile '+(!m.unlocked?'locked ':availableN?'available ':'')+(selectedMap===m.name&&page==='journal'?'selected':'')+'" data-map="'+attr(m.name)+'" aria-pressed="'+(selectedMap===m.name)+'">'+mapThumbnail(m.name)+'<span class="map-meta"><b>'+esc(m.name)+'</b><small>'+(!m.unlocked?'Map locked':availableN+' available')+'</small>'+meter(n,rows.length)+'</span><span class="map-count">'+n+'/'+rows.length+'</span></button>';
+  const rows=mapRows(m.name),n=count(rows),availableN=available(rows),logicReady=rows.some(r=>r.accessible&&!r.checked&&!r.pending);
+  return '<button class="map-tile '+(!m.unlocked?'locked ':logicReady?'available ':'')+(selectedMap===m.name&&page==='journal'?'selected':'')+'" data-map="'+attr(m.name)+'" aria-pressed="'+(selectedMap===m.name)+'">'+mapThumbnail(m.name)+'<span class="map-meta"><b>'+esc(m.name)+'</b><small>'+(!m.unlocked?'Map locked':availableN+' available')+'</small>'+meter(n,rows.length)+'</span><span class="map-count">'+n+'/'+rows.length+'</span></button>';
 }
 function updateChatControls(){
   const disabled=!state?.ready||state.mode!=='live'||chatSending;
@@ -298,13 +298,13 @@ function journal(){
     '<section class="journal-section" id="discoveries"><div class="section-head section-title"><h2>Discoveries</h2></div><div class="discoveries-grid">'+collections('Ghost Discoveries','Ghost discoveries','Identify each ghost.','ghosts')+collections('Cursed Objects','Cursed objects','Use each cursed possession.','cursed')+'</div></section>';
 }
 function checkRow(r){
-  const done=r.checked,pending=r.pending,locked=!r.accessible&&!done&&!pending;
-  let sub=done?'Completed':pending?'Waiting for server receipt':locked?r.reason:'Ready to check';
+  const done=r.checked,pending=r.pending,locked=!r.can_submit&&!done&&!pending;
+  let sub=done?'Completed':pending?'Waiting for server receipt':locked?r.reason:!r.accessible?'Only submit after completing all 3 objectives':'Ready to check';
   return '<div class="check-row '+(done?'done':pending?'pending':locked?'locked':'')+'"><button class="check-box" data-check="'+r.id+'" aria-label="'+attr('Complete '+r.title)+'" '+(done||pending||locked?'disabled':'')+'>'+(done?'✓':pending?'…':locked?'⊘':'')+'</button><div class="check-info"><b>'+esc(r.title)+'</b><small>'+esc(sub)+'</small></div></div>';
 }
 function selectedRows(rows,section){
   const filter=filters[section],search=searches[section]||'';
-  return rows.filter(r=>(filter==='all'||filter==='available'&&r.accessible&&!r.checked&&!r.pending||filter==='remaining'&&!r.checked||filter==='done'&&r.checked)&&(!search||r.title.toLowerCase().includes(search.toLowerCase())));
+  return rows.filter(r=>(filter==='all'||filter==='available'&&r.can_submit&&!r.checked&&!r.pending||filter==='remaining'&&!r.checked||filter==='done'&&r.checked)&&(!search||r.title.toLowerCase().includes(search.toLowerCase())));
 }
 function toolbar(section,withSearch=false){
  return '<div class="toolbar">'+[['all','All'],['available','Available'],['remaining','Remaining'],['done','Completed']].map(([k,v])=>'<button class="filter '+(filters[section]===k?'active':'')+'" data-filter="'+k+'" data-section="'+section+'" aria-pressed="'+(filters[section]===k)+'">'+v+'</button>').join('')+(withSearch?'<input id="search-'+section+'" data-search="'+section+'" class="search" placeholder="Search…" value="'+attr(searches[section]||'')+'" aria-label="Search '+section+'">':'')+'</div>';

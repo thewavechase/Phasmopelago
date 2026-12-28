@@ -47,7 +47,7 @@ async def main():
     assert sum(x['unlocked'] for x in state['maps'])==3
     for m in state['maps']:
         assert sum('Media' in x['categories'] for x in state['checks'] if x['map']==m['name'])==3
-    locked=next(x for x in state['checks'] if not x['accessible'] and not x['checked'])
+    locked=next(x for x in state['checks'] if not x['can_submit'] and not x['checked'])
     try: await journal.perform('check',locked['id'])
     except ValueError: pass
     else: raise AssertionError('Locked check accepted')
@@ -318,6 +318,25 @@ async def main():
         assert journal.snapshot()['goal']['progress']==3
         assert journal.phasmo_shop_checked=={local['id'],remote['id'],fallback['id']}
         assert sum(fallback['id'] in p.get('locations',[]) for p in packets if p['cmd']=='LocationChecks')==1
+        # Actual live-room check: generation accessibility must still be false,
+        # while the specific all-three check is manually submittable.
+        early=next(r for r in journal.snapshot()['checks']
+                   if r['map']==starter and r['title']=='Complete all 3 optional objectives')
+        assert not early['accessible'] and early['can_submit'] and not early['checked']
+        assert not journal.phasmo_accessible(early['name'])
+        locked_map=next(r for r in journal.snapshot()['checks']
+                        if r['title']==early['title'] and r['map'] not in slot['phasmo_starting_maps'])
+        assert not locked_map['accessible'] and not locked_map['can_submit']
+        try:await journal.perform('check',locked_map['id'])
+        except ValueError:pass
+        else:raise AssertionError('Locked map all-three check accepted')
+        await journal.perform('check',early['id'])
+        await until(lambda: early['id'] in journal.checked_locations)
+        assert sum(early['id'] in p.get('locations',[]) for p in packets if p['cmd']=='LocationChecks')==1
+        assert journal.snapshot()['coin']['balance']==11
+        try:await journal.perform('check',early['id'])
+        except ValueError:pass
+        else:raise AssertionError('Duplicate all-three check accepted')
         # Server-side goal receipt; manually add simulated incoming goal items.
         journal.items_received.extend([journal.item(K.SOUL) for _ in range(slot['phasmo_goal_target']-3)])
         assert journal.phasmo_goal_met()

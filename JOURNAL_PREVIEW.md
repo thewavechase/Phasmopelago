@@ -1,4 +1,4 @@
-# Phasmopelago Journal — 2.0.0
+# Phasmopelago Journal — 2.0.1
 
 A standalone companion for Phasmophobia (Manual) Archipelago. This is the official Phasmopelago 2.0 release, based on the tested Alpha 12 Journal and Alpha 11 APWorld. It includes a Go back to Journal button in the shop. Existing v1.9-compatible rooms can connect without a new seed; generate on v2.0 for the new defaults and cleaned-up shop.
 
