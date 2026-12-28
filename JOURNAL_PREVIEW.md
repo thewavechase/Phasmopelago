@@ -1,4 +1,4 @@
-# Phasmopelago Journal — 2.0 alpha 7
+# Phasmopelago Journal — 2.0 alpha 8
 
 A standalone companion for Phasmophobia (Manual) Archipelago, built on the v1.9.0 generator. **This is not a new APWorld release.** Your current v1.9 APWorld and seeds are unchanged.
 
@@ -16,6 +16,12 @@ For live testing, double-click `Start_Journal.bat`. The connection screen opens 
 
 On other operating systems: `python3 -m pip install -r requirements-journal.txt`, then `python3 launch_journal.py --demo` (or omit `--demo` to connect). It runs entirely on your own computer, using an authenticated loopback-only web server. Its printed URL is private. No hosting account is needed.
 
+## Alpha 8 — Windows startup repair
+
+- A single packaged executable now embeds the native DLLs rather than distributing them as separate Internet-downloaded files. No Python installation or neighboring _internal folder is needed.
+- The build tests real CLR initialization, WinForms/WebView2 assemblies, a native Journal window, and a JavaScript bridge round trip.
+- The ZIP is unsigned. If Windows marks the trusted download as blocked, use the ZIP Properties Unblock option before extracting; do not change general Windows security settings. Startup errors now distinguish a .NET bridge failure from a missing WebView2 runtime.
+
 ## Alpha 7 — standalone desktop preview
 
 - Phasmopelago Journal is the new application name. The original Phasmophobia (Manual) game identifier, location/item IDs, YAML options, and v1.9 APWorld are unchanged. The GitHub main release and branding are left alone until the official rebrand.
@@ -24,7 +30,7 @@ On other operating systems: `python3 -m pip install -r requirements-journal.txt`
 - Resize the truck at its left edge and activity at its right edge. Outer-window expansion is applied on release; the Journal keeps its measured width. If the display prevents further native expansion, horizontal scrolling maintains the content width. The truck image and cargo scale as the inventory gets larger.
 - Shop listing types now say Location, Equipment, Soul, Difficulty, Multiworld, or Item. The standalone transparent Phasmocoin replaces the old dark-background sprite. The art assets are packaged as efficient WebP images; original images are preserved in Alpha 6/source art.
 - Victory requests standard Archipelago release after sending the goal status in manual-release rooms; auto-release rooms handle it automatically, and disabled-release rooms remain under host control. The demo releases all remaining checks and grants the simulated rewards. Released shop listings do not spend coins during the active session; on reconnect the server provides checked locations but not a permanent distinction between purchased and released stock.
-- The native wrapper, release permissions and frozen-package smoke test are included. Windows x64 build uses PyInstaller one-directory packaging; keep the entire extracted folder, including _internal. A Windows GUI launch and real room playtest are still necessary before stable release. This unsigned preview is not an installer.
+- The native wrapper, release permissions and frozen-package smoke test are included. Alpha 7 originally used one-directory packaging; Alpha 8 supersedes it with a single executable. A Windows GUI launch and real room playtest are still necessary before stable release. This unsigned preview is not an installer.
 
 ### Build on Windows (developers only)
 

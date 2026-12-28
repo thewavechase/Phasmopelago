@@ -1,3 +1,5 @@
 -r requirements-journal.txt
-pywebview>=6.0,<7
+pywebview==6.2.1
+pythonnet==3.2.1
+clr-loader==0.3.1
 PyInstaller>=6.12,<7

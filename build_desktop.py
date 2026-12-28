@@ -1,4 +1,4 @@
-"""Build a portable Windows x64 Phasmopelago Journal folder and zip."""
+"""Build a self-contained Windows x64 Phasmopelago Journal executable and zip."""
 import os
 from pathlib import Path
 import shutil
@@ -8,7 +8,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parent
 NAME='Phasmopelago Journal'
-VERSION='2.0.0-alpha7'
+VERSION='2.0.0-alpha8'
 PACKAGE=ROOT/'phasmophobia_manual'
 
 def main():
@@ -29,7 +29,7 @@ def main():
     shutil.copy2(PACKAGE/'LICENSE',payload/'LICENSE')
     dist=ROOT/'dist'
     subprocess.run([
-        sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onedir','--windowed',
+        sys.executable,'-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed',
         '--name',NAME,'--distpath',str(dist),'--workpath',str(work/'work'),
         '--specpath',str(work),'--add-data',str(payload)+os.pathsep+'phasmophobia_manual',
         '--hidden-import','yaml','--collect-all','websockets','--collect-all','webview',
@@ -37,21 +37,32 @@ def main():
         '--hidden-import','clr','--collect-all','pythonnet','--collect-all','clr_loader',
         str(ROOT/'launch_desktop.py'),
     ],cwd=ROOT,check=True)
-    output=dist/NAME
-    exe=output/(NAME+'.exe')
+    output=work/'package'/NAME
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir(parents=True)
+    exe=dist/(NAME+'.exe')
     if not exe.is_file():
         raise RuntimeError('PyInstaller did not produce the expected executable.')
     # Windowed exe exits with nonzero code on any frozen backend failure.
-    subprocess.run([str(exe),'--self-test'],cwd=output,check=True,timeout=100)
+    try:
+        subprocess.run([str(exe),'--self-test'],cwd=dist,check=True,timeout=150)
+    finally:
+        log=Path(os.environ.get('LOCALAPPDATA') or Path.home())/NAME/'desktop.log'
+        if log.is_file():
+            print(log.read_text(encoding='utf-8',errors='replace')[-15000:])
+    # Copy only the verified single-file binary and documentation into the ZIP.
+    shutil.copy2(exe,output/exe.name)
     shutil.copy2(ROOT/'LICENSE',output/'LICENSE.txt')
     (output/'START_HERE.txt').write_text(
         'Phasmopelago Journal '+VERSION+' (Windows x64 desktop preview)\n\n'
-        'Extract the entire folder. Run Phasmopelago Journal.exe. Python is included.\n'
+        'Extract the ZIP. Run Phasmopelago Journal.exe. Python and app libraries are included.\n'
         'You can open a practice room from the connection screen.\n'
         'Requires Microsoft Edge WebView2 Runtime (normally present on Windows 11).\n'
-        'Keep the _internal folder beside the EXE. This preview is not code signed.\n'
+        'This is a single-executable preview; it is not code signed.\n'
         'Use your existing v1.9 APWorld; no game IDs or seed options have changed.\n'
         'Closing the main window closes the detached windows and disconnects the room.\n'
+        'If the downloaded file is blocked, check Properties on this ZIP before extracting.\n'
         'If launch fails, see %LOCALAPPDATA%\\Phasmopelago Journal\\desktop.log.\n',
         encoding='utf-8')
     archive=dist/f'Phasmopelago_Journal_v{VERSION}_Windows_x64.zip'
