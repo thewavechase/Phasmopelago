@@ -65,6 +65,16 @@ def start_http(journal, loop, preferences_path=None):
             self.respond(404,{'error':'Not found'})
         def do_POST(self):
             if not self.authorized(True):
+                # Consume a bounded rejected request body before closing. On
+                # Windows, closing a socket with unread POST data can reset the
+                # connection instead of delivering the intended 403 response.
+                try:
+                    size=int(self.headers.get('Content-Length','0'))
+                    if 0 < size <= 131072:
+                        self.connection.settimeout(1)
+                        self.rfile.read(size)
+                except (OSError,ValueError):
+                    pass
                 return self.respond(403,{'error':'Unauthorized local request'})
             try:
                 if self.headers.get('Content-Type','').split(';')[0] != 'application/json':
