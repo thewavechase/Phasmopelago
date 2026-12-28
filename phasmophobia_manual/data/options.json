@@ -26,7 +26,7 @@
     "map_pool_size": {
       "type": "Range",
       "display_name": "Map pool size",
-      "description": "Number of distinct maps randomly selected for this seed, including starting maps. Capped at 13 when restricted variants are disabled.",
+      "description": "Number of distinct maps randomly selected for this seed, including starting maps. Automatically capped by eligible map sizes and restricted variants. With both size exclusions enabled, the maximum is 9 maps (7 if restricted variants are disabled).",
       "range_start": 1,
       "range_end": 17,
       "default": 10,
@@ -37,6 +37,20 @@
       "display_name": "Include restricted maps",
       "description": "Include the four restricted map variants as separate map unlocks, checks and wins.",
       "default": true,
+      "group": "Investigation Setup"
+    },
+    "exclude_large_maps": {
+      "type": "Toggle",
+      "display_name": "Exclude large maps",
+      "description": "Exclude full-size Brownstone High School and Sunny Meadows from the generated map pool, including starting maps, checks, access items, shop offers and map-win trophies. The medium-sized restricted variants are governed separately by Exclude medium maps and Include restricted maps.",
+      "default": false,
+      "group": "Investigation Setup"
+    },
+    "exclude_medium_maps": {
+      "type": "Toggle",
+      "display_name": "Exclude medium maps",
+      "description": "Exclude Point Hope, Brownstone High School Restricted, Bleasdale Farmhouse, Sunny Meadows Restricted, Prison and Maple Lodge Campsite from the generated map pool. Small restricted variants remain eligible if Include restricted maps is enabled.",
+      "default": false,
       "group": "Investigation Setup"
     },
     "equipment_randomization": {

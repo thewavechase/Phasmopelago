@@ -1,4 +1,4 @@
-# Phasmopelago (Phasmophobia Manual) — v2.0
+# Phasmopelago (Phasmophobia Manual) — v2.0.2
 
 Game ID: `Phasmophobia (Manual)`. This is an unofficial Manual integration, not an in-game mod. The player earns checks in Phasmophobia and records them in Phasmopelago Journal or the bundled Manual client.
 
@@ -7,7 +7,7 @@ Game ID: `Phasmophobia (Manual)`. This is an unofficial Manual integration, not 
 - Starting map selection: Random Small.
 - Starting map count: 2.
 - Map pool size: 10 randomly selected maps, including the starting maps.
-- Restricted variants: enabled.
+- Restricted variants: enabled. Large and medium map exclusions: disabled.
 - Equipment randomization: Optional equipment only; Photo Camera, Sound Recorder and 3 other random optional tools start unlocked.
 - Victory goal: Map Wins; earn the Perfect Investigation bonus on 5 distinct maps on Nightmare.
 - Ghost discovery, media, optional-objective and cursed-object checks: enabled.
@@ -21,8 +21,11 @@ Install the APWorld, restart Archipelago Launcher, then use the Phasmopelago Jou
 ### Maps
 
 - **Starting map count (1–5):** how many distinct map access items you start with. Capped at the size of the map pool.
-- **Map pool size (1–17):** how many distinct maps are randomly selected for the entire seed, including the starting maps. The maps outside the pool have no access items, per-map checks, or map-win trophies. With restricted variants off, the pool is capped at 13.
-- **Starting map:** Random Small chooses starting maps from the small-map candidates; Random Any uses any eligible map; Tanglewood guarantees 6 Tanglewood Drive and chooses any additional starting maps from the remaining small-map candidates. Disabled restricted variants are never selected.
+- **Map pool size (1–17):** how many distinct maps are randomly selected for the entire seed, including the starting maps. The maps outside the pool have no access items, per-map checks, or map-win trophies. The requested pool is capped at the eligible map count after all three filters are applied.
+- **Starting map:** Random Small chooses starting maps from the small-map candidates; Random Any uses any eligible map; Tanglewood guarantees 6 Tanglewood Drive and chooses any additional starting maps from the remaining small-map candidates. Excluded sizes and disabled restricted variants are never selected.
+- **Exclude large maps (off by default):** remove full-size Brownstone High School and Sunny Meadows.
+- **Exclude medium maps (off by default):** remove Point Hope, Brownstone High School Restricted, Bleasdale Farmhouse, Sunny Meadows Restricted, Prison and Maple Lodge Campsite.
+- Enable both for small-map-only pools (9 eligible maps, or 7 with restricted variants disabled). The options also exclude their access items, checks, shop offers and victory trophies. The required map-win count is capped to the generated map count.
 - Small-map candidates: 6 Tanglewood Drive, 42 Edgefield Road, 10 Ridgeview Court, Nell's Diner, Grafton Farmhouse, 13 Willow Street, Point Hope Restricted, Prison Restricted, Camp Woodwind.
 - The map pool is selected once per slot at generation. Received Map Access items tell you which maps you may play; the pool is not a list of free maps.
 
@@ -42,7 +45,7 @@ Install the APWorld, restart Archipelago Launcher, then use the Phasmopelago Jou
 ## Location checks
 
 - On each generated map: correctly identify the ghost and survive; collect the bone.
-- Optional objectives: complete one optional objective; complete **all three** optional objectives in the same contract. The one-objective check remains available with map access because some objectives require no equipment. For all-three checks, Archipelago conservatively requires every type of equipment used by the objective pool: EMF Reader, Video Camera, Photo Camera, Sound Recorder, Motion Sensor, Parabolic Microphone, Crucifix, Firelight, Igniter and Incense, when the type is randomized. This avoids relying on a lucky objective roll for required progression. Claim the check only when the in-game objectives are actually completed. You may still have to wait for suitable ghost behavior or normal account access to tools.
+- Optional objectives: complete one optional objective; complete **all three** optional objectives in the same contract. The one-objective check remains available with map access because some objectives require no equipment. For all-three checks, Archipelago conservatively requires every type of equipment used by the objective pool: EMF Reader, Video Camera, Photo Camera, Sound Recorder, Motion Sensor, Parabolic Microphone, Crucifix, Firelight, Igniter and Incense, when the type is randomized. This avoids relying on a lucky objective roll for required progression. The Journal lets you claim this check early on an unlocked map if all three objectives were actually completed with permitted equipment. You may still have to wait for suitable ghost behavior or normal account access to tools.
 - **Media:** each generated map rolls exactly one specific photograph, one video capture and one sound recording. Capture the named subject once on that map and verify the corresponding entry in the contract's Media journal. A repeat of that subject cannot grant an additional AP check. The three tasks are fixed at seed generation, not rerolled on each investigation. Each requires its matching media tool and, where necessary, the equipment to create the evidence (e.g., an EMF Reader for EMF Level 5, or a Crucifix for a burning crucifix). No extra required media counts of three videos or two sounds apply.
 - **Media selection:** the catalog includes 24 photo types, 27 video types and 18 sound types, including optional teammate-death photo/video captures. Common, broadly achievable subjects have three times the roll weight of RNG-dependent subjects, and at least one of the three tasks per map is broadly achievable without rolling a particular ghost or cursed possession. Map-specific props are restricted to conservatively verified maps. Teammate-death captures are off by default; enable **Include teammate-dependent media** only if playing actual Phasmophobia co-op. Seasonal-only and custom-mode-only captures (including igniting the chapel crucifix) are not in the normal-contract pool. See MEDIA_CATALOG.md in the source for the complete list, sources, requirements and map restrictions.
 - Perfect Investigation: earn the actual in-game Perfect Investigation bonus. This requires access to the objective gear above as well as all required media equipment. Off by default; enable for a completionist run.

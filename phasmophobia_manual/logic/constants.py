@@ -8,6 +8,13 @@ MAPS = (
     'Sunny Meadows',
 )
 SMALL_MAPS = MAPS[:9]
+# These are the in-game map-size classifications. Restricted variants
+# have their own size, rather than inheriting the size of the full map.
+MEDIUM_MAPS = frozenset((
+    "Point Hope", "Brownstone High School Restricted", "Bleasdale Farmhouse",
+    "Sunny Meadows Restricted", "Prison", "Maple Lodge Campsite",
+))
+LARGE_MAPS = frozenset(("Brownstone High School", "Sunny Meadows"))
 DIFFICULTIES = ('Amateur', 'Intermediate', 'Professional', 'Nightmare', 'Insanity')
 STARTER_GEAR = (
     'EMF Reader', 'Spirit Box', 'UV Light', 'Thermometer', 'Video Camera', 'D.O.T.S. Projector',

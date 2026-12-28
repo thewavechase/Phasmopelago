@@ -20,7 +20,7 @@ with ZipFile(FILE) as archive:
     manifest = json.loads(archive.read("phasmophobia_manual/archipelago.json"))
     assert manifest["game"] == "Phasmophobia (Manual)"
     assert manifest["compatible_version"] == 7
-    assert manifest["world_version"] == "2.0.0"
+    assert manifest["world_version"] == "2.0.2"
     assert not any(n.startswith("phasmophobia_manual/journal/") for n in archive.namelist())
     for name in ("logic", "shop", "client"):
         assert f"phasmophobia_manual/{name}/__init__.py" in archive.namelist()

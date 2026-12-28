@@ -1,9 +1,15 @@
-<p align="center"><img src="https://github.com/thewavechase/Phasmopelago/blob/v2.0.1/phasmophobia_manual/journal/static/art/phasmopelago.webp?raw=true" width="160" alt="Phasmopelago logo"></p>
+<p align="center"><img src="https://github.com/thewavechase/Phasmopelago/blob/v2.0.2/phasmophobia_manual/journal/static/art/phasmopelago.webp?raw=true" width="160" alt="Phasmopelago logo"></p>
 
-# Phasmopelago Journal 2.0.1
+# Phasmopelago 2.0.2
 
-A client-only hotfix for **Complete all 3 optional objectives**. On an unlocked map, submit the check once all three in-game objectives have been completed with permitted equipment, even if you haven't unlocked every possible objective tool.
+Two independent map-size options are now available in the Journal's YAML Editor and Archipelago Options Creator under Investigation Setup. Both default off.
 
-Seed-generation logic and all other restrictions are unchanged. No new seed, APWorld installation, server restart, or YAML changes are needed. Close the old Journal, extract the new Windows x64 ZIP and reconnect to the same room and slot.
+- **Exclude large maps:** Brownstone High School and Sunny Meadows (full-size).
+- **Exclude medium maps:** Point Hope, Bleasdale Farmhouse, Prison, Maple Lodge Campsite, Brownstone High School Restricted and Sunny Meadows Restricted.
+- Enable both to play only small maps: a maximum of nine, or seven if restricted variants are also disabled.
 
-The included APWorld and example YAML are unchanged from v2.0.0. The portable Windows executable remains unsigned.
+Excluded maps cannot appear as starting maps, map unlocks, checks, shop offers or map-win trophies. The map pool and map-win target automatically cap to the eligible map count. The map classifications follow the [Phasmophobia map list](https://phasmophobia.wattle.wiki/wiki/Map).
+
+Download the updated **Journal** and **APWorld** and generate a new seed to use these options. Existing compatible rooms still work with the Journal; all item and location IDs are unchanged. The v2.0.1 optional-objective submission hotfix is retained.
+
+The portable Windows executable is unsigned and includes Python. Microsoft Edge WebView2 is required.

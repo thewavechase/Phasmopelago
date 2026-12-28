@@ -6,16 +6,16 @@
 
 > This is a **Manual** integration, not an in-game mod. Checks and unlock restrictions are tracked in Phasmopelago Journal (or the bundled Manual client) and followed by the player. It does not read or modify Phasmophobia's game files.
 
-## Download — v2.0.1
+## Download — v2.0.2
 
-**[Phasmopelago v2.0.1 release](https://github.com/thewavechase/Phasmopelago/releases/tag/v2.0.1)**
+**[Phasmopelago v2.0.2 release](https://github.com/thewavechase/Phasmopelago/releases/tag/v2.0.2)**
 
-- **[Phasmopelago Journal — Windows x64 (recommended)](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.1/Phasmopelago_Journal_v2.0.1_Windows_x64.zip)** — portable companion app, no Python installation required.
-- **[phasmophobia_manual.apworld](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.0/phasmophobia_manual.apworld)** — Archipelago world for generating seeds.
+- **[Phasmopelago Journal — Windows x64 (recommended)](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.2/Phasmopelago_Journal_v2.0.2_Windows_x64.zip)** — portable companion app, no Python installation required.
+- **[phasmophobia_manual.apworld](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.2/phasmophobia_manual.apworld)** — Archipelago world for generating seeds.
 - [Example player YAML](./Phasmophobia_Manual.yaml?raw=true) — optional; the Journal includes an options editor.
 - [Full rules and gameplay guide](./RULES.md) · [Changelog](./CHANGELOG.md) · [Journal guide and developer notes](./JOURNAL_PREVIEW.md).
 
-**v2.0.1 Journal hotfix:** all-three optional objectives can be submitted when actually completed on an unlocked map, even before every possible objective tool is unlocked. The APWorld and generation logic are unchanged; reconnect to your existing room.
+**New in v2.0.2:** independently exclude large and medium maps in the YAML Editor or Options Creator. Both exclusions are off by default. Enable both for small-map-only runs, then generate a new seed using the updated APWorld.
 
 ## Installation
 
@@ -39,7 +39,7 @@
 
 The bundled Archipelago Manual client remains available as an alternative. On a web-hosted room, download your slot's `.apmanual` file, open it in the Archipelago Launcher, and connect using the dedicated **Phasmophobia (Manual)** client.
 
-**Compatibility:** the project is now named Phasmopelago; the internal AP game ID, YAML key and APWorld filename have not changed. Existing compatible rooms can use the Journal without regenerating. Use the v2.0 APWorld to generate new seeds with the new defaults and cleaner shop.
+**Compatibility:** the project is now named Phasmopelago; the internal AP game ID, YAML key and APWorld filename have not changed. Existing compatible rooms can use the Journal without regenerating. Use the v2.0.2 APWorld to generate new seeds with the map-size exclusions.
 
 ## Default settings (v2.0)
 
@@ -60,11 +60,19 @@ The bundled Archipelago Manual client remains available as an alternative. On a 
 | Souls required (when selected) | 15 |
 | Extra Souls (Souls mode only) | 10 |
 | Restricted map variants | Enabled |
+| Exclude large maps | Disabled |
+| Exclude medium maps | Disabled |
 | Ghost discovery, media, optional objectives, cursed objects | Enabled |
 | Teammate-dependent media | Disabled |
 | Perfect investigations | Disabled |
 
-All settings are adjustable in the Journal's YAML Editor or Archipelago Options Creator. Choose 1–17 eligible maps, 1–5 starting maps, and 0–14 optional starting tools. The map pool is selected randomly; out-of-pool maps and their checks are absent. Restricted maps can be removed, capping the pool at 13. Choose either of two goal modes:
+All settings are adjustable in the Journal's YAML Editor or Archipelago Options Creator. Choose 1–17 eligible maps, 1–5 starting maps, and 0–14 optional starting tools. The map pool is selected randomly; out-of-pool maps and their checks are absent. The requested pool size is automatically capped at the eligible map count.
+
+- **Exclude large maps:** remove full-size Brownstone High School and Sunny Meadows.
+- **Exclude medium maps:** remove Point Hope, Brownstone High School Restricted, Bleasdale Farmhouse, Sunny Meadows Restricted, Prison and Maple Lodge Campsite.
+- With both enabled, only the nine small maps remain, or seven if restricted variants are disabled too.
+
+Choose either of two goal modes:
 
 - **Map Wins** — win on distinct maps at the selected difficulty (default: five perfect Nightmare investigations).
 - **Souls** — receive the configured number of randomized Soul items (default 15), including any required Souls reserved for the shop. **Extra Souls** (0–50, default 10) replaces spare filler coins with optional copies of Soul, allowing a default win with any 15 of 25 Souls when the pool has space. They all share the same item name and ID; only the optional copies are classified as filler so they may appear in RNG checks. The goal and required shop coin budget remain unchanged.

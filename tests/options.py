@@ -80,6 +80,12 @@ def config(values, seed=19, previous=None, check_every_gear=False, players=1, fa
     enabled=scope['enabled_maps'](world);eligible=scope['eligible_maps'](opts)
     assert len(enabled)==len(set(enabled))==min(values['map_pool_size'],len(eligible))
     assert set(enabled)<=set(eligible)
+    if values['exclude_large_maps']:
+        assert not set(enabled) & scope['LARGE_MAPS']
+        assert not set(world.phasmo_starting_maps) & scope['LARGE_MAPS']
+    if values['exclude_medium_maps']:
+        assert not set(enabled) & scope['MEDIUM_MAPS']
+        assert not set(world.phasmo_starting_maps) & scope['MEDIUM_MAPS']
     active=[]
     for l in locations:
         ans=scope['before_is_location_enabled'](mw,1,l)
@@ -422,6 +428,35 @@ if __name__ == '__main__':
         cfg=config({'victory_goal':1,'progressive_difficulty':1},seed=seed,check_every_gear=seed%10==0)
         assert cfg['filler']==71+cfg['shop']  # 90 - 15 Souls - 4 difficulty tiers
         cases+=2
+    # Test full pool caps and exact exclusion of starts, locations, rewards,
+    # media rolls and stock in both goals and starting modes. Also replay using
+    # a different random seed to exercise tracker stability.
+    assert set(scope['SMALL_MAPS']) | scope['MEDIUM_MAPS'] | scope['LARGE_MAPS'] == set(MAPS)
+    assert len(scope['SMALL_MAPS'])==9 and len(scope['MEDIUM_MAPS'])==6 and len(scope['LARGE_MAPS'])==2
+    for (large, medium), restricted, start, goal, pool_size in product(((1,0),(0,1),(1,1)),(0,1),range(3),range(2),(1,10,17)):
+        opts=dict(exclude_large_maps=bool(large),exclude_medium_maps=bool(medium),restricted_maps=restricted,starting_map=start,
+                  victory_goal=goal,map_pool_size=pool_size,starting_map_count=5,maps_required=17)
+        world,mw,cfg=config(opts,seed=cases,players=1+cases%4,return_fixture=True)
+        excluded=(scope['LARGE_MAPS'] if large else set()) | (scope['MEDIUM_MAPS'] if medium else set())
+        if not restricted:excluded|={m for m in MAPS if m.endswith(' Restricted')}
+        cap=len(MAPS)-len(excluded)
+        assert len(cfg['pool'])==min(pool_size,cap)
+        assert not set(cfg['pool']) & excluded
+        assert not any(n.startswith(tuple(m+' - ' for m in excluded)) for n in mw.locs)
+        assert not any(e['item'] in {M+m for m in excluded} for e in cfg['slot']['phasmo_shop_stock'])
+        bad_items={p+m for p in (M,T) for m in excluded}
+        assert not any(i.name in bad_items for i in mw.started+mw.itempool)
+        assert not any(l.item and l.item.name in bad_items for l in mw.locs.values())
+        assert not any(n.startswith(tuple(m+' - ' for m in excluded)) for n in cfg['slot']['phasmo_media_rolls'])
+        if pool_size==17:
+            assert set(cfg['pool'])==set(MAPS)-excluded
+        if large and medium:
+            assert set(cfg['pool'])<=set(scope['SMALL_MAPS'])
+        restored=config(opts,seed=cases+1000,players=1+cases%4,previous=cfg['slot'])
+        assert restored['pool']==cfg['pool'] and restored['starts']==cfg['starts']
+        assert restored['slot']['phasmo_media_rolls']==cfg['slot']['phasmo_media_rolls']
+        cases+=2
+    print('Map-size exclusions: 216 generation/replay cases passed (both goals, restrictions, starts, pool caps).',flush=True)
     print('Default stock size distribution across 100 seeds:',dict(sorted(shop_counts.items())),flush=True)
     multi_counts=Counter()
     for seed in range(100):

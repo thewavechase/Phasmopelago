@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 — Map-size filters
+
+- New independent Exclude large maps and Exclude medium maps toggles in the APWorld and Journal YAML Editor. Both default off.
+- Excluded maps never appear in starting choices, generated checks, access items, shop listings, media rolls or victory trophies. Restricted variants keep their own map sizes. The map pool and victory target cap automatically.
+- Existing seeds and IDs remain compatible. Use the new APWorld and generate a new seed to apply these filters.
+
 ## 2.0.1 — Journal hotfix
 
 - Submit the all-three optional objectives check on an unlocked map once earned, even if not all possible objective equipment is unlocked. The logical reachability calculation remains unchanged.

@@ -92,9 +92,9 @@ class ManualWorld(World):
         if hasattr(self.multiworld, "re_gen_passthrough"):
             slot_data = self.multiworld.re_gen_passthrough.get(self.game, {})
             if slot_data:
-                # Older seeds predate these now-default-on options; preserve
-                # their original goal and starting inventory during UT replay.
-                for key in ("victory_perfect_investigation", "start_with_media_equipment"):
+                # Preserve older seed behavior for options absent from legacy slot data,
+                # including the new default-off map-size exclusions.
+                for key in ("victory_perfect_investigation", "start_with_media_equipment", "exclude_large_maps", "exclude_medium_maps"):
                     if key not in slot_data:
                         getattr(self.options, key).value = 0
                 for key, value in slot_data.items():

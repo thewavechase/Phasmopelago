@@ -53,6 +53,8 @@ jobs:
           - "--default-map-wins --seeds 80"
           - "--default-map-wins --multiworld --seeds 80"
           - "--default-map-wins --multiworld --strict-locality --seeds 40"
+          - "--map-size-filters --varied --seeds 60"
+          - "--map-size-filters --varied --multiworld --seeds 60"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

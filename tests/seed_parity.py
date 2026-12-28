@@ -37,6 +37,8 @@ def calculate():
     rows = {}
     for seed, values, players, fallback in cases():
         world, mw, result = config(values, seed=seed, players=players, fallback=fallback, return_fixture=True)
+        assert result["slot"].pop("exclude_large_maps") is False
+        assert result["slot"].pop("exclude_medium_maps") is False
         # Include generated slot data, item classifications, and all fixed
         # placements and randomized pool order, not just the victory target.
         def item(i):

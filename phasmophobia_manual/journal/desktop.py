@@ -15,7 +15,7 @@ from .session import Journal
 from .yaml_editor import load_yaml, dump_yaml
 
 TITLE = 'Phasmopelago Journal'
-VERSION = '2.0.1'
+VERSION = '2.0.2'
 PANELS = {
     'journal': ('Journal', 1000, 850),
     'truck': ('Truck inventory', 460, 760),

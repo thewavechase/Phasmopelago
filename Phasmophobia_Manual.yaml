@@ -8,6 +8,8 @@ Phasmophobia (Manual):
   starting_map_count: 2
   map_pool_size: 10
   restricted_maps: true
+  exclude_large_maps: false  # Full-size Brownstone High School and Sunny Meadows
+  exclude_medium_maps: false  # Six medium maps, including restricted High School and Sunny Meadows
   equipment_randomization: optional
   starting_optional_equipment: 3
   start_with_media_equipment: true

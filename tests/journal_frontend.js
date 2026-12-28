@@ -192,7 +192,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  assert.doesNotMatch(element('#activity-body').innerHTML,/<unsafe>/);
  assert(element('#activity-body').innerHTML.indexOf('PEAK Player sent')<element('#activity-body').innerHTML.indexOf('Test item delivered'));
  assert.match(element('#activity-body').innerHTML,/item-progression/);
- run("setPage('yaml')");await tick();assert.equal(run('page'),'yaml');assert.match(page.innerHTML,/YAML editor/);assert.match(page.innerHTML,/Starting map/);assert.match(page.innerHTML,/yaml-download/);
+ run("setPage('yaml')");await tick();assert.equal(run('page'),'yaml');assert.match(page.innerHTML,/YAML editor/);assert.match(page.innerHTML,/Starting map/);assert.match(page.innerHTML,/Exclude large maps/);assert.match(page.innerHTML,/data-option="exclude_large_maps"/);assert.match(page.innerHTML,/Exclude medium maps/);assert.match(page.innerHTML,/data-option="exclude_medium_maps"/);assert.match(page.innerHTML,/yaml-download/);
  response=structuredClone(response);response.activity.unshift({text:'Another received item',kind:'item'});await run('refresh()');
  assert.equal(run('page'),'yaml');assert.match(element('#activity-body').innerHTML,/Another received item/);
  run("setPage('journal')");assert.equal(run('page'),'journal');assert.equal(run('selectedMap'),target);

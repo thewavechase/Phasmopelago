@@ -87,7 +87,15 @@ async def main():
     assert doc[K.GAME_NAME]['victory_perfect_investigation']
     assert doc[K.GAME_NAME]['progressive_difficulty'] and doc[K.GAME_NAME]['maps_required']==5
     assert doc[K.GAME_NAME]['victory_difficulty']=='nightmare'
+    assert doc[K.GAME_NAME]['exclude_large_maps'] is False
+    assert doc[K.GAME_NAME]['exclude_medium_maps'] is False
     assert Y.load_yaml(Y.dump_yaml(doc))==doc
+    old_doc=Y.defaults();del old_doc[K.GAME_NAME]['exclude_large_maps'];del old_doc[K.GAME_NAME]['exclude_medium_maps']
+    import yaml
+    assert Y.load_yaml(yaml.safe_dump(old_doc))[K.GAME_NAME]['exclude_large_maps'] is False
+    assert Y.load_yaml(yaml.safe_dump(old_doc))[K.GAME_NAME]['exclude_medium_maps'] is False
+    doc[K.GAME_NAME]['exclude_large_maps']=True
+    doc[K.GAME_NAME]['exclude_medium_maps']=True
     doc[K.GAME_NAME]['victory_goal']='souls';doc[K.GAME_NAME]['souls_required']=22
     doc['requires']={'version':'0.6.8'};doc[K.GAME_NAME]['local_items']=['Soul']
     assert Y.load_yaml(Y.dump_yaml(doc))==doc

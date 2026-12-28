@@ -1,8 +1,11 @@
 """Seed map pool planning and tracker restoration."""
-from .constants import MAPS, SMALL_MAPS
+from .constants import MAPS, SMALL_MAPS, MEDIUM_MAPS, LARGE_MAPS
 
 def eligible_maps(options):
-    return tuple(m for m in MAPS if options.restricted_maps.value or not m.endswith(" Restricted"))
+    return tuple(m for m in MAPS
+                 if (options.restricted_maps.value or not m.endswith(" Restricted"))
+                 and (not options.exclude_large_maps.value or m not in LARGE_MAPS)
+                 and (not options.exclude_medium_maps.value or m not in MEDIUM_MAPS))
 
 def choose_maps(world, previous=None):
     """Choose starts first, then fill the pool; restore exact slot choices for UT."""

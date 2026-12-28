@@ -187,6 +187,7 @@ if __name__ == '__main__':
     parser.add_argument('--default-map-wins', action='store_true')
     parser.add_argument('--multiworld', action='store_true')
     parser.add_argument('--strict-locality', action='store_true')
+    parser.add_argument('--map-size-filters', action='store_true')
     args = parser.parse_args()
     logging.basicConfig(level=logging.ERROR)
     failed=[]
@@ -211,6 +212,10 @@ if __name__ == '__main__':
                                optional_objective_checks=(seed//4)%2, media_checks=(seed//7)%2,
                                map_pool_size=[1,5,10,17][(seed//8)%4],
                                starting_optional_equipment=seed%5, shop_enabled=int(seed%7!=0))
+            if args.map_size_filters:
+                large,medium=((True,False),(False,True),(True,True))[(seed//2)%3]
+                options.update(exclude_large_maps=large, exclude_medium_maps=medium, restricted_maps=seed%2,
+                               starting_map=(seed//6)%3, map_pool_size=[5,10,17][(seed//18)%3])
             check(seed, options, fixed=not args.baseline, players=2+seed%4 if args.multiworld else 1, strict_locality=args.strict_locality)
         except (FillError,AssertionError) as exc:
             failed.append((seed,str(exc).splitlines()[0]))

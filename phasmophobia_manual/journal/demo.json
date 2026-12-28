@@ -4,6 +4,8 @@
     "starting_map_count": 2,
     "map_pool_size": 10,
     "restricted_maps": true,
+    "exclude_large_maps": false,
+    "exclude_medium_maps": false,
     "equipment_randomization": 1,
     "starting_optional_equipment": 3,
     "start_with_media_equipment": true,
