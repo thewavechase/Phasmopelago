@@ -1,0 +1,484 @@
+{
+  "$schema": "https://github.com/ManualForArchipelago/Manual/raw/main/schemas/Manual.items.schema.json",
+  "data": [
+    {
+      "name": "Map Access - 6 Tanglewood Drive",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - 42 Edgefield Road",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - 10 Ridgeview Court",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Nell's Diner",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Grafton Farmhouse",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - 13 Willow Street",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Point Hope Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Prison Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Camp Woodwind",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Point Hope",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Brownstone High School Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Bleasdale Farmhouse",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Sunny Meadows Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Prison",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Maple Lodge Campsite",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Brownstone High School",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Access - Sunny Meadows",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Access"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - 6 Tanglewood Drive",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - 42 Edgefield Road",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - 10 Ridgeview Court",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Nell's Diner",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Grafton Farmhouse",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - 13 Willow Street",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Point Hope Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Prison Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Camp Woodwind",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Point Hope",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Brownstone High School Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Bleasdale Farmhouse",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Sunny Meadows Restricted",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Prison",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Maple Lodge Campsite",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Brownstone High School",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Map Victory Trophy - Sunny Meadows",
+      "count": 1,
+      "progression": true,
+      "category": [
+        "Map Victory Trophies"
+      ]
+    },
+    {
+      "name": "Equipment Unlock - Photo Camera",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Sound Recorder",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Motion Sensor",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Sound Sensor",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Parabolic Microphone",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Crucifix",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Salt",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Tripod",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Head Gear",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Firelight",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Igniter",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Incense",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Sanity Medication",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Dowsing Rods",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - EMF Reader",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - Spirit Box",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - UV Light",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Thermometer",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Video Camera",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "progression": true
+    },
+    {
+      "name": "Equipment Unlock - D.O.T.S. Projector",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Ghost Writing Book",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Equipment Unlock - Flashlight",
+      "count": 1,
+      "category": [
+        "Equipment Unlocks",
+        "Starter Equipment"
+      ],
+      "useful": true
+    },
+    {
+      "name": "Phasmocoin",
+      "count": 0,
+      "category": [
+        "Currency"
+      ]
+    },
+    {
+      "name": "Soul",
+      "count": 0,
+      "progression": true,
+      "category": [
+        "Souls"
+      ]
+    },
+    {
+      "name": "Progressive Difficulty",
+      "count": 4,
+      "progression": true,
+      "category": [
+        "Difficulty Unlocks"
+      ]
+    }
+  ]
+}

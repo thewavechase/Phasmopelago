@@ -1,0 +1,94 @@
+{
+  "$schema": "https://github.com/ManualForArchipelago/Manual/raw/main/schemas/Manual.regions.schema.json",
+  "Investigation HQ": {
+    "starting": true,
+    "connects_to": [
+      "6 Tanglewood Drive",
+      "42 Edgefield Road",
+      "10 Ridgeview Court",
+      "Nell's Diner",
+      "Grafton Farmhouse",
+      "13 Willow Street",
+      "Point Hope Restricted",
+      "Prison Restricted",
+      "Camp Woodwind",
+      "Point Hope",
+      "Brownstone High School Restricted",
+      "Bleasdale Farmhouse",
+      "Sunny Meadows Restricted",
+      "Prison",
+      "Maple Lodge Campsite",
+      "Brownstone High School",
+      "Sunny Meadows"
+    ],
+    "requires": ""
+  },
+  "6 Tanglewood Drive": {
+    "connects_to": [],
+    "requires": "|Map Access - 6 Tanglewood Drive|"
+  },
+  "42 Edgefield Road": {
+    "connects_to": [],
+    "requires": "|Map Access - 42 Edgefield Road|"
+  },
+  "10 Ridgeview Court": {
+    "connects_to": [],
+    "requires": "|Map Access - 10 Ridgeview Court|"
+  },
+  "Nell's Diner": {
+    "connects_to": [],
+    "requires": "|Map Access - Nell's Diner|"
+  },
+  "Grafton Farmhouse": {
+    "connects_to": [],
+    "requires": "|Map Access - Grafton Farmhouse|"
+  },
+  "13 Willow Street": {
+    "connects_to": [],
+    "requires": "|Map Access - 13 Willow Street|"
+  },
+  "Point Hope Restricted": {
+    "connects_to": [],
+    "requires": "|Map Access - Point Hope Restricted|"
+  },
+  "Prison Restricted": {
+    "connects_to": [],
+    "requires": "|Map Access - Prison Restricted|"
+  },
+  "Camp Woodwind": {
+    "connects_to": [],
+    "requires": "|Map Access - Camp Woodwind|"
+  },
+  "Point Hope": {
+    "connects_to": [],
+    "requires": "|Map Access - Point Hope|"
+  },
+  "Brownstone High School Restricted": {
+    "connects_to": [],
+    "requires": "|Map Access - Brownstone High School Restricted|"
+  },
+  "Bleasdale Farmhouse": {
+    "connects_to": [],
+    "requires": "|Map Access - Bleasdale Farmhouse|"
+  },
+  "Sunny Meadows Restricted": {
+    "connects_to": [],
+    "requires": "|Map Access - Sunny Meadows Restricted|"
+  },
+  "Prison": {
+    "connects_to": [],
+    "requires": "|Map Access - Prison|"
+  },
+  "Maple Lodge Campsite": {
+    "connects_to": [],
+    "requires": "|Map Access - Maple Lodge Campsite|"
+  },
+  "Brownstone High School": {
+    "connects_to": [],
+    "requires": "|Map Access - Brownstone High School|"
+  },
+  "Sunny Meadows": {
+    "connects_to": [],
+    "requires": "|Map Access - Sunny Meadows|"
+  }
+}

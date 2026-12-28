@@ -10,9 +10,11 @@ Phasmophobia (Manual):
   restricted_maps: true
   equipment_randomization: optional
   starting_optional_equipment: 3
+  start_with_media_equipment: true
   progressive_difficulty: false
   victory_goal: map_wins
   victory_difficulty: nightmare
+  victory_perfect_investigation: true
   maps_required: 6
   souls_required: 15
   extra_souls: 10  # Extra optional Souls in Souls mode (0–50)

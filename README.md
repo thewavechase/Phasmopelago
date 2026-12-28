@@ -4,7 +4,7 @@
 
 > This is a **Manual** integration, not an in-game mod. Checks and unlock restrictions are tracked by the Manual client and followed by the player. It does not read or modify Phasmophobia's game files.
 
-## Download — v1.7.3
+## Download — v1.9.0
 
 - **[Download phasmophobia_manual.apworld](./phasmophobia_manual.apworld?raw=true)** — ready-to-install integration.
 - [Example player YAML](./Phasmophobia_Manual.yaml?raw=true) — optional; all default settings are included.
@@ -25,7 +25,7 @@
 
 If replacing an older APWorld, remove the earlier copy first. Start a **new** seed if changing APWorld versions or options. Due to the custom game ID, use the bundled dedicated client rather than another Manual world's client.
 
-## Default settings (v1.7.3)
+## Default settings (v1.9.0)
 
 | Option | Default |
 | --- | --- |
@@ -34,8 +34,10 @@ If replacing an older APWorld, remove the earlier copy first. Start a **new** se
 | Random map pool size | 10 |
 | Equipment randomization | Optional equipment only |
 | Starting optional equipment | 3 |
+| Start with Photo Camera and Sound Recorder | Enabled |
 | Victory goal | Map Wins |
 | Victory difficulty | Nightmare |
+| Require Perfect Investigation for Map Wins | Enabled |
 | Distinct maps required | 6 |
 | Progressive difficulty | Disabled |
 | Phasmocoin Shop | Enabled |
@@ -48,8 +50,12 @@ If replacing an older APWorld, remove the earlier copy first. Start a **new** se
 
 All settings are adjustable in Options Creator. Choose 1–17 eligible maps, 1–5 starting maps, and 0–14 optional starting tools. The map pool is selected randomly; out-of-pool maps and their checks are absent. Restricted maps can be removed, capping the pool at 13. Choose either of two goal modes:
 
-- **Map Wins** — win on distinct maps at the selected difficulty (default: six Nightmare wins).
+- **Map Wins** — win on distinct maps at the selected difficulty (default: six perfect Nightmare investigations).
 - **Souls** — receive the configured number of randomized Soul items (default 15), including any required Souls reserved for the shop. **Extra Souls** (0–50, default 10) replaces spare filler coins with optional copies of Soul, allowing a default win with any 15 of 25 Souls when the pool has space. They all share the same item name and ID; only the optional copies are classified as filler so they may appear in RNG checks. The goal and required shop coin budget remain unchanged.
+
+**Perfect Map Wins:** the required victory difficulty and the actual Perfect Investigation bonus must be achieved during the same contract. This requirement can be toggled separately from regular Perfect Investigation checks, which remain disabled by default. All randomized equipment required for a perfect investigation is accounted for by the generator and client. The dedicated client displays the selected goal; the existing map victory check names and IDs are retained.
+
+**Start with Photo Camera and Sound Recorder:** both unlocks are guaranteed in addition to the selected random optional starting tools (limited to the remaining equipment). They are not duplicated in the shuffled pool or shop. Disable the setting to shuffle them as before.
 
 **Progressive Difficulty** is optional: begin at Amateur and unlock Intermediate, Professional, Nightmare and Insanity with successive Progressive Difficulty items. When disabled, all normal difficulties are available as usual.
 
@@ -72,7 +78,7 @@ With default settings the world contains **117 regular checks**, plus up to seve
 | Nightmare map wins (fixed trophies) | 10 |
 | **Total** | **117** |
 
-The world contains 8 non-starting map access items, 11 non-starting optional equipment unlocks and 88 Phasmocoin before allocating stock. Two maps and three optional tools are precollected. Six distinct map trophies unlock Master Investigator. The shop can add up to seven regular purchase checks; fixed stocked items are removed from the shuffled pool and multiplayer listings are ordinary randomized AP locations, adding up to seven Phasmocoin (up to 95 in total). Stock size varies by seed; ordinary check count stays 117.
+The world contains 8 non-starting map access items, 9 non-starting optional equipment unlocks and 90 Phasmocoin before allocating stock. Two maps, Photo Camera, Sound Recorder and three other optional tools are precollected. Six distinct map trophies unlock Master Investigator. The shop can add up to seven regular purchase checks; fixed stocked items are removed from the shuffled pool and multiplayer listings are ordinary randomized AP locations, adding up to seven Phasmocoin (up to 97 in total). Stock size varies by seed; ordinary check count stays 117.
 
 **RNG-dependent checks are optional bonuses:** all 37 Ghost Discoveries/Cursed Objects and any rolled rare or specific-ghost media tasks use Archipelago’s excluded-location rules. They can award optional extra Souls, spare Phasmocoin or other filler/traps, but never required progression or useful items for any player. This excludes required Soul copies and the coins needed to afford the shop. No exact ghost or cursed possession roll is required for victory. These protections are automatic and do not require YAML changes. With default settings, at least 50 ordinary locations remain eligible for shuffled progression; safe shop stock may therefore be smaller depending on the media rolls.
 
@@ -88,7 +94,7 @@ Use each cursed possession at least once on any unlocked map: Haunted Mirror, Mu
 
 - Restrict yourself to the maps and equipment enabled by your AP inventory.
 - The starter evidence gear is available in the default mode. Optional gear becomes available when its item is received.
-- Check off locations only after completing the relevant action or confirming the contract results. Wins require correct identification and survival on the selected difficulty.
+- Check off locations only after completing the relevant action or confirming the contract results. Wins require correct identification and survival on the selected difficulty, plus the Perfect Investigation bonus on the same contract when required.
 - Phasmocoin can be spent in the dedicated shop tab, and Phasmophobia's own account level, money and equipment tiers still apply.
 - DeathLink is not offered.
 
@@ -96,7 +102,7 @@ See [RULES.md](./RULES.md) for the complete rules.
 
 ## Compatibility, feedback and contributing
 
-This is a community project. The author has successfully played an earlier APWorld. v1.7.3 passes static validation, 1,876 stand-in option/seed regression tests and separate client tests. A separate harness runs the actual Archipelago restrictive-fill and CollectionState engine against the generated Manual rules: 200 default solo Souls seeds, 180 varied solo seeds, and 160 representative 2–5-player multiworld seeds passed after the hotfix. Full Launcher output generation and live Phasmophobia playtesting remain recommended. If you encounter a problem, open a GitHub issue with your Archipelago version, selected options, and any relevant error logs (remove private server details first).
+This is a community project. The author successfully completed a full four-player v1.7.3 multiworld with Phasmophobia, PEAK, Noita and Autopelago. v1.9.0 is a maintenance-only update of v1.8.0: all 59 item IDs and 1,348 location IDs, data tables, settings, and game behavior are preserved. Its 80 deterministic seed-plan snapshots match v1.8.0, 2,116 option/seed checks and 720 isolated native restrictive-fill checks pass using Archipelago 0.6.8, and the client/receipt/wallet/shop-panel harnesses pass. Full Launcher output generation and live Phasmophobia playtesting with this release remain recommended. If you encounter a problem, open a GitHub issue with your Archipelago version, selected options, and any relevant error logs (remove private server details first).
 
 The APWorld is built from the included Python package and JSON data; no Phasmophobia executable or game assets are distributed. Download and extract the complete source ZIP above. From its extracted project folder, rebuild locally with Python 3.10+:
 
@@ -104,7 +110,7 @@ The APWorld is built from the included Python package and JSON data; no Phasmoph
 python build_apworld.py
 ```
 
-The resulting `phasmophobia_manual.apworld` can be installed directly. Run `python test_phasmo_options.py` for the independent regression harness. With Archipelago's source and dependencies on PYTHONPATH, run `python test_solo_fill.py` to exercise native restrictive fill. Use the source to review or contribute to the integration.
+The resulting `phasmophobia_manual.apworld` can be installed directly. See [DEVELOPMENT.md](./DEVELOPMENT.md) for module structure, compatibility guards, deterministic builds, tests, and the GitHub Actions workflow.
 
 ## Credits and license
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.9.0 — Maintenance and release validation
+
+- No gameplay, default, balance, location, or item data changes. Keeps data version 14 and seed slot format compatible.
+- Split Phasmophobia-specific map, equipment, media, victory, requirement, stock, affordability, wallet and client presentation code into focused modules; retain compatibility exports and the Manual framework.
+- Share trophy requirement logic between client and generator; reuse requirement extraction across the gear and shop planners.
+- Remove unused example RPG/fishing rules and sample options. Isolate shop UI and receipt handling from the inherited Manual client.
+- Protect all 59 item and 1,348 location IDs with a release baseline. Add a modern APWorld version manifest, deterministic archives, canonical documentation sync, and 80 v1.8.0 seed-plan snapshots.
+- Organize tests and scripts; add automated GitHub Actions validation pinned to Archipelago 0.6.8 and an opt-in full Generate.py smoke test.
+- 2,116 logic cases, 720 isolated native-fill cases, client/receipt/widget tests, and archive integrity/reproducibility passed locally. Full launcher smoke and live Kivy rendering were not run in this environment.
+
+## 1.8.0 — Perfect Map Wins and starting media equipment
+
+- Require the in-game Perfect Investigation bonus on the same contract as the chosen Map Wins difficulty (enabled by default). All necessary randomized objective/media gear must be unlocked in both generator and client logic. No new trophies or location IDs; Souls is unaffected by the victory requirement.
+- Guarantee Photo Camera and Sound Recorder from the start (enabled by default), in addition to random optional starting gear. Both are removed from the shuffled pool exactly once.
+- Preserve previous seed behavior for tracker replay. Keep the separate ordinary Perfect Investigation checks off by default.
+- Extend the solo reachable-route safeguard to sparse ordinary-check pools with Perfect Investigation checks but no optional-objective or media checks, even without shop stock.
+- Verified 2,116 option/seed configurations, client regressions, and 720 isolated native AP restrictive-fill tests; no failures. The two new options still need live playtesting.
+
 ## 1.7.3 — Solo shop fill hotfix
 
 - Fixes seed-dependent solo restrictive-fill failures (including default Souls mode) caused by the whole-shop currency threshold and dependent map/equipment unlocks.

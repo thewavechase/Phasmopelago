@@ -1,0 +1,240 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ManualForArchipelago/Manual/main/schemas/Manual.options.schema.json",
+  "core": {},
+  "user": {
+    "starting_map": {
+      "type": "Choice",
+      "display_name": "Starting map",
+      "description": "Choose the starting map candidates. Tanglewood guarantees Tanglewood; additional starting maps are randomly chosen from the small-map candidates.",
+      "values": {
+        "random_small": 0,
+        "random_any": 1,
+        "tanglewood": 2
+      },
+      "default": 0,
+      "group": "Investigation Setup"
+    },
+    "starting_map_count": {
+      "type": "Range",
+      "display_name": "Starting map count",
+      "description": "Number of free distinct starting maps. Capped at the generated map pool size.",
+      "range_start": 1,
+      "range_end": 5,
+      "default": 2,
+      "group": "Investigation Setup"
+    },
+    "map_pool_size": {
+      "type": "Range",
+      "display_name": "Map pool size",
+      "description": "Number of distinct maps randomly selected for this seed, including starting maps. Capped at 13 when restricted variants are disabled.",
+      "range_start": 1,
+      "range_end": 17,
+      "default": 10,
+      "group": "Investigation Setup"
+    },
+    "restricted_maps": {
+      "type": "Toggle",
+      "display_name": "Include restricted maps",
+      "description": "Include the four restricted map variants as separate map unlocks, checks and wins.",
+      "default": true,
+      "group": "Investigation Setup"
+    },
+    "equipment_randomization": {
+      "type": "Choice",
+      "display_name": "Equipment randomization",
+      "description": "Off: all equipment available. Optional: starter gear free; optional gear shuffled. All: every gear type shuffled, with three evidence tools given immediately. Additional optional starting gear is configurable. If too few checks are enabled to hold every unlock, extra gear starts unlocked instead of being removed.",
+      "values": {
+        "off": 0,
+        "optional": 1,
+        "all": 2
+      },
+      "default": 1,
+      "group": "Investigation Setup"
+    },
+    "starting_optional_equipment": {
+      "type": "Range",
+      "display_name": "Starting optional equipment",
+      "description": "Number of random optional equipment types granted immediately, in addition to the normal starting tools. Ignored when equipment randomization is off.",
+      "range_start": 0,
+      "range_end": 14,
+      "default": 3,
+      "group": "Investigation Setup"
+    },
+    "start_with_media_equipment": {
+      "type": "Toggle",
+      "display_name": "Start with Photo Camera and Sound Recorder",
+      "description": "Guarantee the Photo Camera and Sound Recorder from the start, in addition to the configured number of random optional starting tools (up to the available equipment limit). Ignored when equipment randomization is off.",
+      "default": true,
+      "group": "Investigation Setup"
+    },
+    "progressive_difficulty": {
+      "type": "Toggle",
+      "display_name": "Progressive difficulty unlocks",
+      "description": "Start at Amateur. Each Progressive Difficulty item unlocks the next difficulty through Insanity. Very small pools may start with excess tiers unlocked to fit all required items.",
+      "default": false,
+      "group": "Investigation Setup"
+    },
+    "victory_goal": {
+      "type": "Choice",
+      "display_name": "Victory goal",
+      "description": "Map Wins: win on distinct selected maps. Souls: collect the configured number of Soul items, from randomized checks or optional shop purchases.",
+      "values": {
+        "map_wins": 0,
+        "souls": 1
+      },
+      "default": 0,
+      "group": "Victory Goal"
+    },
+    "victory_difficulty": {
+      "type": "Choice",
+      "display_name": "Victory difficulty",
+      "description": "Required actual difficulty for map victories. Souls and ordinary checks do not require a particular difficulty.",
+      "values": {
+        "amateur": 0,
+        "intermediate": 1,
+        "professional": 2,
+        "nightmare": 3,
+        "insanity": 4
+      },
+      "default": 3,
+      "group": "Victory Goal"
+    },
+    "victory_perfect_investigation": {
+      "type": "Toggle",
+      "display_name": "Require Perfect Investigation for Map Wins",
+      "description": "For Map Wins only: each counted win must earn the actual Perfect Investigation bonus on the selected difficulty in the same contract. Required randomized objective and media equipment gates apply. Independent of ordinary Perfect Investigation checks.",
+      "default": true,
+      "group": "Victory Goal"
+    },
+    "maps_required": {
+      "type": "Range",
+      "display_name": "Maps required for victory",
+      "description": "Distinct enabled map wins required for the map victory goal. Capped at the generated map pool size.",
+      "range_start": 1,
+      "range_end": 17,
+      "default": 6,
+      "group": "Victory Goal"
+    },
+    "souls_required": {
+      "type": "Range",
+      "display_name": "Souls required for victory",
+      "description": "Number of Souls needed to win in Souls mode. Required Soul items are split between ordinary checks and shop stock. Extra Souls also count toward the goal, but are never needed in generation logic. The effective goal is capped by reliable randomized slots after map unlocks.",
+      "range_start": 1,
+      "range_end": 50,
+      "default": 15,
+      "group": "Victory Goal"
+    },
+    "extra_souls": {
+      "type": "Range",
+      "display_name": "Extra Souls",
+      "description": "Extra Soul items in Souls mode (0–50, default 10). Each counts as one Soul toward victory but extra copies are filler for Archipelago logic, so they can appear in Ghost Discoveries, Cursed Objects, ordinary checks or other worlds. Replaces only spare Phasmocoin after reserving required shop currency and fallback coins. Reduced if there is not enough room; ignored in Map Wins mode.",
+      "range_start": 0,
+      "range_end": 50,
+      "default": 10,
+      "group": "Victory Goal"
+    },
+    "shop_enabled": {
+      "type": "Toggle",
+      "display_name": "Phasmocoin Shop",
+      "description": "Enable the permanent always-open unlock shop. Stock is randomized and visible. Stocked items are actual items, so a purchase may be required for progression.",
+      "default": true,
+      "group": "Phasmocoin Shop"
+    },
+    "shop_map_price": {
+      "type": "Range",
+      "display_name": "Map price",
+      "description": "Price in Phasmocoin for a single shop purchase.",
+      "range_start": 1,
+      "range_end": 50,
+      "default": 6,
+      "group": "Phasmocoin Shop"
+    },
+    "shop_equipment_price": {
+      "type": "Range",
+      "display_name": "Equipment price",
+      "description": "Price in Phasmocoin for a single shop purchase.",
+      "range_start": 1,
+      "range_end": 50,
+      "default": 4,
+      "group": "Phasmocoin Shop"
+    },
+    "shop_soul_price": {
+      "type": "Range",
+      "display_name": "Soul price",
+      "description": "Price in Phasmocoin for a single shop purchase.",
+      "range_start": 1,
+      "range_end": 50,
+      "default": 8,
+      "group": "Phasmocoin Shop"
+    },
+    "shop_difficulty_price": {
+      "type": "Range",
+      "display_name": "Progressive Difficulty price",
+      "description": "Price of a chance-based Progressive Difficulty shop offer.",
+      "range_start": 1,
+      "range_end": 50,
+      "default": 6,
+      "group": "Phasmocoin Shop"
+    },
+    "shop_multiworld_slots": {
+      "type": "Range",
+      "display_name": "Multiworld shop listings",
+      "description": "Reserve up to this many regular shop listings for actual items belonging to other players. Multiplayer only. These listings are prioritized when testing the safe total stock budget; a local spare Phasmocoin can be a free fallback if no compatible foreign item is placed.",
+      "range_start": 0,
+      "range_end": 3,
+      "default": 2,
+      "group": "Phasmocoin Shop"
+    },
+    "shop_multiworld_price": {
+      "type": "Range",
+      "display_name": "Multiworld item price",
+      "description": "Price in Phasmocoin for a randomized other-player item. Your own fallback filler coin is free.",
+      "range_start": 1,
+      "range_end": 50,
+      "default": 4,
+      "group": "Phasmocoin Shop"
+    },
+    "ghost_discovery_checks": {
+      "type": "Toggle",
+      "display_name": "Ghost discovery checks",
+      "description": "One optional bonus check for identifying each ghost type correctly on any unlocked map. Never contains progression or useful items for any player; may award extra Soul copies in Souls mode.",
+      "default": true,
+      "group": "Check Groups"
+    },
+    "media_coop_checks": {
+      "type": "Toggle",
+      "display_name": "Include teammate-dependent media",
+      "description": "Allow dead body photographs or videos to roll as optional filler-only media checks. Enable only if you will actually play Phasmophobia with teammates. Ignored when Media checks are off.",
+      "default": false,
+      "group": "Check Groups"
+    },
+    "media_checks": {
+      "type": "Toggle",
+      "display_name": "Media checks",
+      "description": "Roll exactly one specific photograph, video capture and sound recording per enabled map at seed generation. Requires the matching media tool and any other equipment needed for the subject. Rare or ghost/possession-dependent rolls award only filler.",
+      "default": true,
+      "group": "Check Groups"
+    },
+    "perfect_investigation_checks": {
+      "type": "Toggle",
+      "display_name": "Perfect investigation checks",
+      "description": "One check per map for receiving the in-game Perfect Investigation bonus.",
+      "default": false,
+      "group": "Check Groups"
+    },
+    "optional_objective_checks": {
+      "type": "Toggle",
+      "display_name": "Optional objective checks",
+      "description": "Two checks per map: complete one optional objective and complete all three optional objectives. All three require access to objective-related gear when randomized.",
+      "default": true,
+      "group": "Check Groups"
+    },
+    "cursed_object_checks": {
+      "type": "Toggle",
+      "display_name": "Cursed object checks",
+      "description": "One optional bonus check per cursed possession when you personally use it on an unlocked map. Survival is not required. Never contains progression or useful items for any player; may award extra Soul copies in Souls mode.",
+      "default": true,
+      "group": "Check Groups"
+    }
+  }
+}

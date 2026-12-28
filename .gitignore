@@ -7,3 +7,6 @@ Players/
 *.apmanual
 .DS_Store
 Thumbs.db
+
+.ap-source/
+.native-harness/

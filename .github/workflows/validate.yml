@@ -1,0 +1,93 @@
+name: APWorld validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_generation:
+        description: Also install Archipelago and run full solo generation smoke tests
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHONHASHSEED: "0"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  logic-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m scripts.protocol_ids
+      - run: python build_media_locations.py --check
+      - run: python -m scripts.sync_docs --check
+      - run: python -m tests.seed_parity
+      - run: python -m tests.options
+      - run: python -m tests.client_queue
+      - run: python -m tests.shop_panel
+      - run: python build_apworld.py
+      - run: python -m tests.archive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phasmophobia-apworld
+          path: phasmophobia_manual.apworld
+
+  native-fill:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        args:
+          - "--seeds 200"
+          - "--perfect --seeds 240"
+          - "--perfect --multiworld --seeds 120"
+          - "--default-map-wins --seeds 80"
+          - "--default-map-wins --multiworld --seeds 80"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@v4
+        with:
+          repository: ArchipelagoMW/Archipelago
+          # Archipelago 0.6.8
+          ref: 54803be064fc7e80c4628777ed0b46a9390f255f
+          path: .ap-source
+          persist-credentials: false
+      - run: python -m pip install typing_extensions
+      - run: python -m scripts.prepare_native_harness .ap-source .native-harness
+      - run: python -m tests.native_fill ${{ matrix.args }}
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.native-harness
+
+  full-generation-smoke:
+    # Optional, more expensive check of actual APWorld loading and Generate.py.
+    # The native-fill job is not a replacement for this or live playtesting.
+    if: github.event_name == 'workflow_dispatch' && inputs.full_generation
+    runs-on: ubuntu-latest
+    needs: logic-and-build
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@v4
+        with:
+          repository: ArchipelagoMW/Archipelago
+          ref: 54803be064fc7e80c4628777ed0b46a9390f255f
+          path: .ap-source
+          persist-credentials: false
+      - run: python -m pip install -r .ap-source/requirements.txt
+      - run: python build_apworld.py
+      - run: python -m scripts.full_generation_smoke .ap-source
+        env:
+          SKIP_REQUIREMENTS_UPDATE: "1"

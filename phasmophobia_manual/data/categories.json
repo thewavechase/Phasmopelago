@@ -1,0 +1,39 @@
+{
+  "Ghost Discoveries": {
+    "yaml_option": [
+      "ghost_discovery_checks"
+    ]
+  },
+  "RNG Media": {
+    "hidden": true
+  },
+  "Media": {
+    "yaml_option": [
+      "media_checks"
+    ]
+  },
+  "Perfect Investigations": {
+    "yaml_option": [
+      "perfect_investigation_checks"
+    ]
+  },
+  "Optional Objectives": {
+    "yaml_option": [
+      "optional_objective_checks"
+    ]
+  },
+  "Cursed Objects": {
+    "yaml_option": [
+      "cursed_object_checks"
+    ]
+  },
+  "Victory Contracts": {
+    "hidden": true
+  },
+  "Starter Equipment": {
+    "hidden": true
+  },
+  "Phasmocoin Shop": {
+    "hidden": true
+  }
+}
