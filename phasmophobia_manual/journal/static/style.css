@@ -601,3 +601,9 @@ a{color:var(--accent)}
 .black-log .activity-composer button{background:#303030;color:#fff;border-color:#777}
 
 .black-log .activity-row.chat{color:#e8e8e8}
+
+/* Shop entry points stay with coins and investigation controls. */
+.truck-resources .truck-coins{flex-wrap:wrap;align-content:start}
+.truck-coins .shop-shortcut{flex:1 0 100%;min-width:0;min-height:31px;font-size:12px;padding:4px;gap:4px}
+.shop-shortcut .nav-count{background:#71512b26}
+.section-nav .shop-shortcut{gap:6px}

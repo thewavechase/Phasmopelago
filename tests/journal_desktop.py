@@ -33,6 +33,7 @@ class FakeWindow:
     def show(self):pass
     def resize(self,w,h,fix_point):self.width=w;self.height=h;self.fix_point=fix_point
     def create_file_dialog(self,*a,**kw):return self.choices
+    def evaluate_js(self,script):self.last_script=script
 class FakeWebview:
     FileDialog=SimpleNamespace(SAVE=1,OPEN=2)
     window=SimpleNamespace(FixPoint=FixPoint)
@@ -57,6 +58,7 @@ def test_backend():
             truck=manager._window('truck')
             assert token in truck.kw['url'] and 'panel=truck' in truck.kw['url']
             assert truck.kw['js_api'].panels()==['truck']
+            assert truck.kw['js_api'].open_shop() and main.last_script=="setPage('shop')"
             assert not hasattr(bridge,'resize_dock') and main.width==1500
             assert bridge.dock_panel('truck')==[] and truck.closed
             for bad in ('https://example.com',None,'main'):

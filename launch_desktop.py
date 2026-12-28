@@ -129,6 +129,16 @@ def self_test(desktop):
                     assert layout['checksAdjacent'] and layout['iconDefault']==72 and layout['chatDisabled'],layout
                     assert layout['logColor']=='rgb(0, 0, 0)' and layout['logFont']=='19px',layout
                     logging.info('Viewport layout and console verified: %s',layout)
+                    shop=window.evaluate_js("""(() => {
+                      const truck=document.querySelector('#truck-summary .shop-shortcut'),journal=document.querySelector('.section-nav .shop-shortcut');
+                      const badges=[truck?.querySelector('.nav-count')?.textContent,journal?.querySelector('.nav-count')?.textContent];
+                      if(!truck||!journal)throw Error('Shop entry points are missing');
+                      truck.click();const fromTruck=page==='shop';setPage('journal');
+                      document.querySelector('.section-nav .shop-shortcut').click();const fromJournal=page==='shop';setPage('journal');
+                      return {badges,expected:String(affordableShopCount()),fromTruck,fromJournal,topShop:!!document.querySelector('.nav[data-page=shop]')};
+                    })()""")
+                    assert shop['fromTruck'] and shop['fromJournal'] and not shop['topShop'] and shop['badges']==[shop['expected']]*2,shop
+
                     logo=window.evaluate_js("Boolean(document.querySelector('.brand-icon')?.complete && document.querySelector('.brand-icon')?.naturalWidth)")
                     assert logo,'Phasmopelago emblem did not render'
                     # Test the styled confirmation rather than a system dialog.

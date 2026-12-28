@@ -16,6 +16,7 @@ For source-based browser use only, install requirements-journal.txt with Python 
 - Reset Layout in Settings restores only panel proportions; other preferences and saved YAML are retained. Truck icon default is 72 px.
 - Ghost Discoveries and Cursed Objects are adjacent, with two compact ghost columns and no nested checklist scroll.
 - Optional black activity console, independently adjustable log text size, and a live-room chat/command input. All use the existing authenticated room session; commands remain server-authorized.
+- The shop is accessible from the truck coin box and the Journal section controls, both showing the number of affordable listings; detached truck and Journal windows open the shop in the main window.
 - No APWorld replacement or seed regeneration is needed for this client-only update.
 
 ## Alpha 11 — layout, options and shop cleanup (in development)

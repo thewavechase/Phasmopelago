@@ -9,7 +9,7 @@ const staticDir=path.join(__dirname,'..','phasmophobia_manual','journal','static
 const source=fs.readFileSync(path.join(staticDir,'app.js'),'utf8');
 const html=fs.readFileSync(path.join(staticDir,'index.html'),'utf8');
 const css=fs.readFileSync(path.join(staticDir,'style.css'),'utf8');
-assert.deepEqual([...html.matchAll(/data-page="([^"]+)" class="nav/g)].map(x=>x[1]),['journal','shop','yaml','settings']);
+assert.deepEqual([...html.matchAll(/data-page="([^"]+)" class="nav/g)].map(x=>x[1]),['journal','yaml','settings']);
 assert.match(css,/\.check-box\{width:40px;height:40px/);
 assert.match(html,/<aside class="activity-dock"/);
 assert.match(css,/\.activity-dock\{[\s\S]*?position:sticky/);
@@ -24,7 +24,7 @@ function element(id,attrs={}){
    classList:{classes:new Set(),toggle(c,force){const enabled=force===undefined?!this.classes.has(c):force;enabled?this.classes.add(c):this.classes.delete(c);return enabled;},contains(c){return this.classes.has(c);}},setAttribute(){},removeAttribute(){},addEventListener(){},...attrs});
  return elements.get(id);
 }
-const page=element('#page'), nav=['journal','shop','yaml','settings'].map(p=>element('nav-'+p,{dataset:{page:p}}));
+const page=element('#page'), nav=['journal','yaml','settings'].map(p=>element('nav-'+p,{dataset:{page:p}}));
 for(const id of ['#wallet','#connection-status','#connection-label','#shop-badge','#toast','#connection-message','#yaml-file','#yaml-output','#yaml-validation','#activity-status','#activity-body','#activity-dock','#activity-toggle','#activity-message','#activity-send','#workspace','#truck-inventory','#truck-summary','#truck-cargo','#truck-hint-summary','#confirmation','#confirm-title','#confirm-message','#confirm-accept','#truck-toggle','#remaining-panel','#remaining-content','#detached-controls','#popup-heading','#popup-title','#main-content'])element(id);
 const activityButtons=['all','mine'].map(k=>element('activity-'+k,{dataset:{activity:k}}));
 const ghostList=element('ghostList',{dataset:{list:'ghosts'}}),cursedList=element('cursedList',{dataset:{list:'cursed'}});
@@ -67,6 +67,9 @@ const tick=()=>new Promise(r=>setImmediate(r));
  assert.match(element('#activity-body').innerHTML,/4 <span class="item-color item-soul">Souls/);
  assert.doesNotMatch(page.innerHTML,/gear-card/);
  assert.doesNotMatch(page.innerHTML,/RNG|View checklist|Open shop|demo-reroll|victory-check/);
+ assert.match(page.innerHTML,/data-action="open-shop"/);
+ assert.match(element('#truck-summary').innerHTML,/Open Shop/);
+ assert.match(element('#truck-summary').innerHTML,new RegExp('nav-count\">'+run('affordableShopCount()')+'<'));
  assert.match(page.innerHTML,/map-art/);
  assert.match(element('#activity-body').innerHTML,/PEAK Player sent/);
  run("activityFilter='mine';renderActivity()");
@@ -181,7 +184,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  const target=response.maps[1].name;
  run('selectedMap='+JSON.stringify(target)+";filters.maps='all';render()");
  assert.equal(run('page'),'journal');assert.match(page.innerHTML,new RegExp('aria-pressed="true"'));
- run("setPage('shop')");assert.equal(run('page'),'shop');assert.match(page.innerHTML,/Phasmocoin shop/);assert.match(page.innerHTML,/data-buy=/);assert(page.innerHTML.includes('archipelago.webp'));assert.match(page.innerHTML,/difficulty-icon/);assert.match(page.innerHTML,/wallet-coin/);assert.match(page.innerHTML,/price-coin/);assert.doesNotMatch(page.innerHTML,/Always open|Recipient: You|Buy actual seed items|>Unlock</);assert.match(page.innerHTML,/phasmocoin-art/);
+ await run('openShop()');assert.equal(run('page'),'shop');assert.match(page.innerHTML,/Phasmocoin shop/);assert.match(page.innerHTML,/data-buy=/);assert(page.innerHTML.includes('archipelago.webp'));assert.match(page.innerHTML,/difficulty-icon/);assert.match(page.innerHTML,/wallet-coin/);assert.match(page.innerHTML,/price-coin/);assert.doesNotMatch(page.innerHTML,/Always open|Recipient: You|Buy actual seed items|>Unlock</);assert.match(page.innerHTML,/phasmocoin-art/);
  assert.equal(run('offerType({item:"Map Access - Point Hope"})'),"Location");assert.equal(run('offerType({item:"Equipment Unlock - Sound Sensor"})'),"Equipment");
  response=structuredClone(response);response.activity.unshift({text:'Test item delivered <unsafe>',kind:'item'});await run('refresh()');
  assert.equal(run('page'),'shop');assert.match(element('#activity-body').innerHTML,/Test item delivered &lt;unsafe&gt;/);

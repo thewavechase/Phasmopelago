@@ -133,7 +133,7 @@ class NativeWindowManager:
             window.destroy()
 
     def focus_panel(self, role):
-        if not isinstance(role,str) or role not in PANELS:
+        if not isinstance(role,str) or role not in (*PANELS,'main'):
             raise ValueError('Unknown panel.')
         window = self._window(role)
         if window is not None:
@@ -169,6 +169,14 @@ class NativeWindowManager:
                     except Exception:
                         logging.exception('Could not close detached panel')
             threading.Thread(target=close_children, daemon=True).start()
+
+    def open_shop(self):
+        main=self._window('main')
+        if main is None:
+            raise RuntimeError('Main Journal window is closed.')
+        self.focus_panel('main')
+        main.evaluate_js("setPage('shop')")
+        return True
 
     def save_yaml(self, role, document):
         # Validate again even when the renderer already generated its preview.
@@ -231,6 +239,9 @@ class WindowBridge:
             raise ValueError('Focus panels from the main window.')
         self._manager.focus_panel(role)
         return self.panels()
+
+    def open_shop(self):
+        return self._manager.open_shop()
 
     def save_yaml(self, document):
         if self._role!='main':

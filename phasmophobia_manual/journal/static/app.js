@@ -180,7 +180,7 @@ const sectionIds=new Set(['overview','investigations','discoveries']);
 let initialLoad=true, connectionWasReady=false, activityFingerprint='',activityFilter='all';
 function updateNav(){
   document.querySelectorAll('.nav').forEach(b=>{
-    const current=b.dataset.page===(page==='connection'?'journal':page);
+    const current=b.dataset.page===(['connection','shop'].includes(page)?'journal':page);
     b.classList.toggle('active',current);
     if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
@@ -204,6 +204,19 @@ function setPage(next){
   updateNav();
   if(page==='yaml'){renderYaml();}else render();
   window.scrollTo(0,0);
+}
+function affordableShopCount(){return state?.shop?.filter(e=>e.status==='Buy').length||0;}
+function shopShortcut(text,kind='secondary'){
+  const n=affordableShopCount();
+  return '<button class="'+kind+' shop-shortcut" data-action="open-shop" title="'+n+' listings available to purchase">'+esc(text)+' <span class="nav-count">'+n+'</span></button>';
+}
+async function openShop(){
+  if(!panelRole){setPage('shop');return;}
+  try{
+    if(desktopMode){await desktopApi().open_shop();return;}
+    if(window.opener&&!window.opener.closed){window.opener.setPage('shop');window.opener.focus();return;}
+    throw Error('Open the shop from the main Journal window.');
+  }catch(err){toast(err.message,true);}
 }
 function jump(section){
   if(!sectionIds.has(section))return;
@@ -278,7 +291,7 @@ function journal(){
   const heading=pageHead('Investigation Journal',state.mode==='demo'?'Practice room · Simulated rewards':state.name+' · Archipelago','<div class="button-row">'+badge(state.mode==='demo'?'Demo mode':'Live room',state.mode==='demo'?'gold':'')+(!panelRole?button('Pop out ↗','pop:journal','subtle'):'')+'</div>');
   const hero='<section class="hero" id="overview"><div><div class="eyebrow">Victory objective</div><h2>'+esc(goalText)+'</h2><p>'+esc(soul?'Find Souls through investigations, the shop, and other players.':'Complete '+(g.perfect?'Perfect Investigations ':'winning investigations ')+'on '+state.victory_difficulty+'.')+'</p>'+(g.sent?badge('Victory submitted'):g.met?button('Submit victory','goal'):'')+'</div><div class="hero-stats"><div class="big-number">'+g.progress+' <small>/ '+g.target+'</small></div>'+meter(g.progress,g.target)+'<div class="meter-label"><span>'+esc(soul?'Souls collected':'Map trophies collected')+'</span><span>'+Math.round(g.target?100*Math.min(g.progress,g.target)/g.target:0)+'%</span></div></div></section>';
   const stats='<div class="stats journal-stats">'+stat('⌂','Maps unlocked',mapN+' / '+state.maps.length,'Investigation locations')+stat('✓','Checks complete',done+' / '+total,available(state.checks)+' available')+'</div>';
-  const jumpLinks='<nav class="section-nav" aria-label="Journal sections">'+[['investigations','Investigations'],['discoveries','Ghosts & cursed objects']].map(([id,label])=>button(label,'jump:'+id,'subtle')).join('')+'</nav>';
+  const jumpLinks='<nav class="section-nav" aria-label="Journal sections">'+[['investigations','Investigations'],['discoveries','Ghosts & cursed objects']].map(([id,label])=>button(label,'jump:'+id,'subtle')).join('')+shopShortcut('Shop')+'</nav>';
   const remaining=!preferences.show_truck_inventory?'<div class="button-row remaining-shortcut">'+button('Remaining Equipment','remaining','secondary','aria-controls="remaining-panel" aria-expanded="false"')+'</div>':'';
   return heading+hero+stats+remaining+jumpLinks+
     '<section class="journal-section" id="investigations">'+maps()+'</section>'+
@@ -340,12 +353,12 @@ function renderTruck(){
   const summary=$('#truck-summary'), cargo=$('#truck-cargo'),hint=$('#truck-hint-summary');
   hint.hidden=!state.ready||state.hint?.cost==null;
   hint.textContent=hintText();
-  const values=state.ready?[state.coin.balance,state.souls,state.goal.kind,state.difficulty,owned.length,preferences.hide_starter_equipment,gear.map(g=>g.name),state.maps.filter(m=>m.unlocked).length,state.maps.length]:null;
+  const values=state.ready?[state.coin.balance,state.souls,state.goal.kind,state.difficulty,owned.length,preferences.hide_starter_equipment,gear.map(g=>g.name),state.maps.filter(m=>m.unlocked).length,state.maps.length,affordableShopCount()]:null;
   const fingerprint=JSON.stringify(values);
   if(fingerprint===truckFingerprint)return;
   truckFingerprint=fingerprint;
   if(!state.ready){summary.textContent='Waiting for connection';cargo.innerHTML='<span class="truck-empty">Connect to load equipment</span>';return;}
-  summary.innerHTML='<div class="truck-resources '+(state.goal.kind==='souls'?'':'one-resource')+'"><div>'+art('Phasmocoin','◈','truck-resource-icon')+'<span><b>'+state.coin.balance+'</b><small>Phasmocoin</small></span></div>'+(state.goal.kind==='souls'?'<div>'+art('Soul','✦','truck-resource-icon')+'<span><b>'+state.souls+'</b><small>Souls</small></span></div>':'')+'</div><div class="truck-difficulty"><span>Difficulty</span><strong>'+esc(state.difficulty)+'</strong></div><div class="truck-count">'+owned.length+' / '+state.gear.length+' equipment · '+state.maps.filter(m=>m.unlocked).length+' / '+state.maps.length+' maps</div>';
+  summary.innerHTML='<div class="truck-resources '+(state.goal.kind==='souls'?'':'one-resource')+'"><div class="truck-coins">'+art('Phasmocoin','◈','truck-resource-icon')+'<span><b>'+state.coin.balance+'</b><small>Phasmocoin</small></span>'+shopShortcut('Open Shop')+'</div>'+(state.goal.kind==='souls'?'<div>'+art('Soul','✦','truck-resource-icon')+'<span><b>'+state.souls+'</b><small>Souls</small></span></div>':'')+'</div><div class="truck-difficulty"><span>Difficulty</span><strong>'+esc(state.difficulty)+'</strong></div><div class="truck-count">'+owned.length+' / '+state.gear.length+' equipment · '+state.maps.filter(m=>m.unlocked).length+' / '+state.maps.length+' maps</div>';
   cargo.innerHTML=gear.length?'<div class="truck-grid">'+gear.map(g=>'<span class="truck-item" role="img" aria-label="'+attr(g.name)+'" title="'+attr(g.name)+'">'+art(g.name,'▣','truck-icon')+'</span>').join('')+'</div>':'<span class="truck-empty">'+(preferences.hide_starter_equipment?'No randomized equipment unlocked':'No equipment unlocked')+'</span>';
 }
 function hintText(){
@@ -478,7 +491,6 @@ function updateHeader(){
   const s=$('#connection-status');s.className='connection-status '+(state.mode==='demo'?'demo':state.ready?'online':'');
   $('#connection-label').textContent=state.mode==='demo'?'Demo room':state.ready?'Connected':state.status==='Connecting…'?'Connecting…':'Connect';
   s.title=state.ready?'Manage connection':state.status;
-  $('#shop-badge').textContent=state.shop.filter(e=>e.status==='Buy').length||'–';
   if($('#connection-message'))$('#connection-message').textContent=state.status;
 }
 async function refresh(force=false){
@@ -578,6 +590,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.map){selectedMap=b.dataset.map;filters.maps='all';render();return;}
  if(b.dataset.filter){const section=b.dataset.section;if(Object.hasOwn(filters,section)){filters[section]=b.dataset.filter;render();}return;}
  const action=b.dataset.action;
+ if(action==='open-shop'){await openShop();return;}
  if(action==='remaining'){toggleRemaining(b);return;}
  if(action==='close-remaining'){closeRemaining();return;}
  if(action?.startsWith('pop:')){openPanel(action.split(':')[1]);return;}
