@@ -19,6 +19,12 @@ from ..shop.wallet import balance, offer_status, spent_coins
 
 def address_for(raw):
     raw = raw.strip()
+    # Standard Archipelago web-host rooms need only their numeric port.
+    # Preserve full host:port and explicit ws:// / wss:// URLs for self-hosts.
+    if raw.isascii() and raw.isdigit():
+        if len(raw) > 5 or not 1 <= int(raw) <= 65535:
+            raise ValueError('Enter a valid room port (1–65535).')
+        return 'wss://archipelago.gg:'+str(int(raw))
     if '://' not in raw:
         raw = ('ws://' if raw.startswith(('localhost:', '127.0.0.1:', '[::1]:')) else 'wss://') + raw
     parts = urlsplit(raw)
@@ -28,6 +34,8 @@ def address_for(raw):
         port = parts.port
     except ValueError:
         raise ValueError('Invalid server port.') from None
+    if port == 0:
+        raise ValueError('Invalid server port.')
     if port is None:
         host = '[' + parts.hostname + ']' if ':' in parts.hostname else parts.hostname
         return urlunsplit((parts.scheme, host+':38281', parts.path, parts.query, ''))

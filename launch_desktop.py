@@ -117,7 +117,6 @@ def self_test(desktop):
 
 def main():
     args=argparse.ArgumentParser(description='Phasmopelago Journal desktop')
-    args.add_argument('--demo',action='store_true')
     args.add_argument('--self-test',action='store_true',help=argparse.SUPPRESS)
     opts=args.parse_args()
     try:
@@ -130,7 +129,7 @@ def main():
         if sys.platform!='win32':
             raise RuntimeError('This desktop preview targets Windows. Use launch_journal.py on other platforms.')
         import webview
-        desktop.run_desktop(webview,demo=opts.demo)
+        desktop.run_desktop(webview)
         return 0
     except Exception as exc:
         logging.exception('Phasmopelago Journal could not start')

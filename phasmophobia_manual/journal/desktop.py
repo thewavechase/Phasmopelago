@@ -15,7 +15,7 @@ from .session import Journal
 from .yaml_editor import load_yaml, dump_yaml
 
 TITLE = 'Phasmopelago Journal'
-VERSION = '2.0.0-alpha9'
+VERSION = '2.0.0-alpha10'
 PANELS = {
     'journal': ('Journal', 1000, 850),
     'truck': ('Truck inventory', 460, 760),
@@ -261,8 +261,8 @@ class WindowBridge:
         return self._manager.load_yaml(self._role)
 
 
-def run_desktop(webview, demo=False):
-    backend=Backend(demo=demo)
+def run_desktop(webview):
+    backend=Backend()
     try:
         url=backend.start()
         manager=NativeWindowManager(webview,url)

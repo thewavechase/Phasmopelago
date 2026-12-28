@@ -43,7 +43,6 @@ const context=vm.createContext({console,document,location:{hash:'#token=test',pa
  fetch:async (url,config)=>({ok:true,json:async()=>{
    requests.push(url);
    if(url.endsWith('/api/preferences')){if(config.method==='POST')prefs={...prefs,...JSON.parse(config.body)};return {preferences:prefs};}
-   if(url.endsWith('/api/demo/reroll')){response=structuredClone(JSON.parse(config.body).goal==='maps'?stateFixture.maps:stateFixture.demo);return {ok:true};}
    if(url.endsWith('/api/options'))return stateFixture.options;
    if(url.endsWith('/api/yaml/export'))return {yaml:JSON.stringify(JSON.parse(config.body).document)};
    return response;
@@ -53,7 +52,7 @@ const run=x=>vm.runInContext(x,context);
 const tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
  await tick();
- assert.equal(run('page'),'connection');assert.match(page.innerHTML,/id="connect-form"/);assert.match(page.innerHTML,/Begin investigation/);
+ assert.equal(run('page'),'connection');assert.match(page.innerHTML,/id="connect-form"/);assert.match(page.innerHTML,/Begin investigation/);assert.match(page.innerHTML,/Server port/);assert.match(page.innerHTML,/placeholder="12345"/);assert.doesNotMatch(page.innerHTML,/Open demo|Practice room/);
  // Server sync transitions to the main view exactly when ready.
  response=structuredClone(stateFixture.demo);response.mode='live';response.ready=true;response.name='Chase';
  await run('refresh()');
@@ -165,16 +164,14 @@ const tick=()=>new Promise(r=>setImmediate(r));
  run("setPage('journal')");assert.match(page.innerHTML,/Investigation Journal/);
  // Disconnect restores startup; YAML remains accessible without a room.
  response=stateFixture.offline;await run('refresh()');
- assert.equal(run('page'),'connection');assert.match(page.innerHTML,/Begin investigation/);
+ assert.equal(run('page'),'connection');assert.match(page.innerHTML,/Begin investigation/);assert.match(page.innerHTML,/Server port/);assert.match(page.innerHTML,/placeholder="12345"/);assert.doesNotMatch(page.innerHTML,/Open demo|Practice room/);
  run("setPage('yaml')");await tick();assert.equal(run('page'),'yaml');assert.match(page.innerHTML,/YAML editor/);
  response=stateFixture.demo;await run('refresh()');assert.equal(run('page'),'yaml'); // don't interrupt edits
  run("setPage('journal')");assert.equal(run('page'),'journal');
  assert.match(page.innerHTML,/Demo mode/);
- assert.match(page.innerHTML,/Reroll seed/);assert.match(page.innerHTML,/demo-goal:maps/);
- let pre=confirmations.length;
- // Mock the delegated click, including the confirmation and actual reroll API.
- await listeners.click({target:{closest:()=>({dataset:{action:'demo-goal:maps'}})}});
- assert.equal(confirmations.length,pre+1);assert(requests.includes('/api/demo/reroll'));
+ assert.doesNotMatch(page.innerHTML,/Reroll seed|demo-goal:maps|Practice seed/);
+ // Feed internally generated test state, not a player-accessible demo action.
+ response=structuredClone(stateFixture.maps);await run('refresh(true)');
  assert.doesNotMatch(element('#truck-summary').innerHTML,/Souls/);
  assert.match(page.innerHTML,/Map Win · Nightmare/);assert.match(page.innerHTML,/Perfect investigation on Nightmare/);
  const selected=run("state.checks.find(r=>r.map===selectedMap&&r.categories.includes('Victory Contracts'))");
@@ -182,7 +179,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  assert.match(page.innerHTML,new RegExp('data-check="'+selected.id+'"[^>]*disabled'));
  run("filters.maps='done';render()");
  assert.match(page.innerHTML,/victory-check/);
- await listeners.click({target:{closest:()=>({dataset:{action:'demo-goal:souls'}})}});
+ response=structuredClone(stateFixture.demo);await run('refresh(true)');
  assert.doesNotMatch(page.innerHTML,/victory-check/);
  // A separate VM stands in for each actual popup, keeping its own DOM/session
  // state while polling the same API data. Verify that no other panel is shown.

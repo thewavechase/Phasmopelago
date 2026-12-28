@@ -1,20 +1,20 @@
-# Phasmopelago Journal — 2.0 alpha 9
+# Phasmopelago Journal — 2.0 alpha 10
 
 A standalone companion for Phasmophobia (Manual) Archipelago, built on the v1.9.0 generator. **This is not a new APWorld release.** Your current v1.9 APWorld and seeds are unchanged.
 
 ## Quick start (Windows)
 
-1. Extract the ZIP. Install Python 3.10 or newer if it is not installed.
-2. In the extracted folder, open PowerShell and run:
-   ```powershell
-   py -3 -m pip install -r requirements-journal.txt
-   ```
-3. Double-click `Start_Journal_Demo.bat` (if you already installed the earlier alpha dependencies, step 2 can be skipped). It opens a local browser with an interactive simulated room.
-4. Close the command prompt or press Ctrl+C to stop the local Journal.
+1. Extract the portable Windows ZIP and launch Phasmopelago Journal.exe. Python is embedded in the program; Microsoft Edge WebView2 is normally already installed on Windows 11.
+2. Enter the room's numeric port (for example, 12345), your exact case-sensitive player slot name, and the room password only if required. A numeric port uses the official Archipelago host automatically. Full custom server addresses are also accepted; use an explicit ws:// URL for a self-hosted server without TLS.
+3. Once connected and synchronized, the Journal opens automatically. Use the connection indicator to disconnect or reconnect.
 
-For live testing, double-click `Start_Journal.bat`. The connection screen opens automatically; enter your room server address, exact player slot name, and room password if required. A hostname and port defaults to secure WebSocket; use `ws://hostname:port` explicitly for a self-hosted server that does not use TLS. The default port is 38281 when omitted. Once the connection and inventory synchronization succeed, the startup view automatically closes and the Journal opens. Click the connection indicator in the header if you need to disconnect or reconnect. Do not enter passwords for an untrusted room.
+For source-based browser use only, install requirements-journal.txt with Python and run launch_journal.py (or Start_Journal.bat on Windows). This runs an authenticated loopback-only server. The printed local URL is private. No hosting account is needed.
 
-On other operating systems: `python3 -m pip install -r requirements-journal.txt`, then `python3 launch_journal.py --demo` (or omit `--demo` to connect). It runs entirely on your own computer, using an authenticated loopback-only web server. Its printed URL is private. No hosting account is needed.
+## Alpha 10 — streamlined live connection
+
+- Player-facing demo and reroll controls, demo launcher, and public demo endpoints are removed. Simulated fixtures remain internal to automated testing to validate both victory modes and the native window.
+- The connection form now accepts just a room port, automatically using the official archipelago.gg host. Existing full host:port and explicit ws:// or wss:// addresses remain supported. The player's slot name and optional password are still required by the applicable server.
+- The Alpha 9 fixes for local filler shop coins and the truck illustration are included.
 
 ## Alpha 9 — truck inventory and shop fallback repair
 

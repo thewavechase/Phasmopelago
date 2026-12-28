@@ -27,6 +27,16 @@ async def until(condition):
 
 async def main():
     import websockets
+    assert J.address_for('12345')=='wss://archipelago.gg:12345'
+    assert J.address_for(' 38281 ')=='wss://archipelago.gg:38281'
+    assert J.address_for('archipelago.gg:12345')=='wss://archipelago.gg:12345'
+    assert J.address_for('ws://localhost:38281')=='ws://localhost:38281'
+    assert J.address_for('custom.example:12345')=='wss://custom.example:12345'
+    assert J.address_for('localhost:38281')=='ws://localhost:38281'
+    for bad in ('0','65536','123456','ws://localhost:0'):
+        try:J.address_for(bad)
+        except ValueError:pass
+        else:raise AssertionError('Invalid port accepted')
     journal=J.Journal()
     await journal.demo()
     state=journal.snapshot()
@@ -148,18 +158,15 @@ async def main():
             imported=json.loads(await asyncio.to_thread(request,'api/yaml/import',{'text':yaml.safe_dump(alias_doc)}))['document']
             assert imported[K.GAME_NAME]['progression_balancing']==n
             assert Y.load_yaml(Y.dump_yaml(imported))==imported
-        assert json.loads(await asyncio.to_thread(request,'api/demo/reroll',{'goal':'maps'}))['ok']
+        # Simulation remains internal to regression tests, never exposed to the user.
+        for path,payload in (('api/demo',{}),('api/demo/reroll',{'goal':'maps'})):
+            try:await asyncio.to_thread(request,path,payload)
+            except urllib.error.HTTPError as e:assert e.code==400
+            else:raise AssertionError('Public demo route still available')
+        await journal.reroll_demo('maps')
         rerolled=journal.snapshot()
         assert rerolled['goal']['kind']=='maps' and rerolled['goal']['progress']==0
         assert len([x for x in rerolled['checks'] if 'Victory Contracts' in x['categories']])==len(rerolled['maps'])
-        for bad in ({'goal':'bad'},{'other':'maps'}):
-            try:await asyncio.to_thread(request,'api/demo/reroll',bad)
-            except urllib.error.HTTPError as e:assert e.code==400
-            else:raise AssertionError('Invalid reroll accepted')
-        assert journal.snapshot()['demo_seed']==rerolled['demo_seed']
-        try:await asyncio.to_thread(request,'api/demo/reroll',{'goal':'souls'},False)
-        except urllib.error.HTTPError as e:assert e.code==403
-        else:raise AssertionError('Unauthorized reroll accepted')
         try:await asyncio.to_thread(request,'api/state',None,False)
         except urllib.error.HTTPError as e:assert e.code==403
         else:raise AssertionError('Unauthenticated API allowed')

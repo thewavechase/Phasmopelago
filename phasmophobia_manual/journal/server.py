@@ -79,10 +79,6 @@ def start_http(journal, loop, preferences_path=None):
                 async def action():
                     if path=='/api/connect':
                         await journal.connect(str(data.get('room','')),str(data.get('name','')),str(data.get('password','')))
-                    elif path=='/api/demo':
-                        await journal.demo()
-                    elif path=='/api/demo/reroll':
-                        await journal.reroll_demo(data.get('goal'))
                     elif path=='/api/disconnect':
                         await journal.disconnect()
                     elif path=='/api/check':
@@ -115,12 +111,10 @@ def start_http(journal, loop, preferences_path=None):
     threading.Thread(target=server.serve_forever,daemon=True).start()
     return server,'http://127.0.0.1:'+str(server.server_port)+'/#token='+token
 
-async def main_async(demo=False, open_browser=True):
+async def main_async(open_browser=True):
     journal=Journal()
-    if demo:
-        await journal.demo()
     server,url=start_http(journal,asyncio.get_running_loop())
-    print('Phasmopelago Journal 2.0 Alpha 7\n'+url+'\nPress Ctrl+C to close.',flush=True)
+    print('Phasmopelago Journal 2.0 Alpha 10\n'+url+'\nPress Ctrl+C to close.',flush=True)
     if open_browser:
         await asyncio.to_thread(webbrowser.open,url)
     try:

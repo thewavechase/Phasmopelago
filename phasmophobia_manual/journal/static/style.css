@@ -146,10 +146,6 @@ a{color:var(--accent)}
 .victory-check-label{color:#694d22;font-weight:750;font-size:15px;margin-bottom:2px}
 .victory-check .check-row{border:0;padding:8px 0;min-height:58px}
 .victory-check p{color:var(--muted);font-size:13px;margin:0}
-.demo-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 15px;margin-bottom:15px}
-.demo-controls b,.demo-controls small{display:block}.demo-controls small{color:var(--muted);font-size:13px}
-.demo-controls button{min-height:38px}
-.demo-controls button:disabled{opacity:1;cursor:default}
 .remaining-shortcut{margin:0 0 13px}
 .check-section{padding:12px 17px 0}
 .check-section h4{font-weight:760;text-transform:uppercase;letter-spacing:1.1px;color:#67502f;font-size:13px;margin:0 0 4px}
@@ -261,7 +257,7 @@ a{color:var(--accent)}
 .connection-emblem{display:grid;place-items:center;margin:0 auto 16px;width:72px;height:72px;color:#70562e;font-size:50px;border:2px solid #9e8051;background:#d9bc87;border-radius:6px;transform:rotate(-5deg)}
 .connection-intro h1{font-size:40px}
 .connection-intro p{font-size:17px;color:var(--muted);margin:9px 0 0}
-.connection-grid{display:grid;grid-template-columns:1.2fr .9fr;gap:14px;align-items:start}
+.connection-grid{display:grid;grid-template-columns:minmax(0,1fr);max-width:640px;margin-inline:auto;gap:14px;align-items:start}
 .form-panel{padding:21px}
 .form-panel h2,.yaml-group h2,.yaml-preview h2,.settings-panel h2{font-family:Georgia,serif;font-size:24px;font-weight:650;margin:0 0 14px}
 .form-panel p{color:var(--muted);margin:0 0 18px;font-size:15px}
@@ -269,9 +265,6 @@ a{color:var(--accent)}
 .form-field label{font-size:16px;font-weight:650}
 .form-field input,.form-field select,.yaml-setting input:not([type=checkbox]),.yaml-setting select{border:1px solid #a28a61;background:#f4e7cf;border-radius:4px;padding:10px 11px;min-width:0;width:100%;min-height:44px;color:var(--text)}
 .form-panel .connection-message{margin:13px 0 0;color:#40542b;font-size:14px}
-.practice-icon{display:grid;place-items:center;width:55px;height:55px;border:1px solid #96774b;border-radius:5px;background:#d5bb8d;color:#6e5732;font-size:30px;margin-bottom:15px}
-.practice-panel>button{margin:0 5px 8px 0}
-.practice-panel .notice{margin-top:12px;margin-bottom:0}
 .yaml-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:14px;align-items:start}
 .yaml-group{padding:17px 19px;margin-bottom:12px}
 .yaml-group h2{font-size:23px;color:#3c2d1c;margin-bottom:7px}
@@ -407,7 +400,7 @@ a{color:var(--accent)}
   .activity-filters{padding:0 5px 4px}.activity-filters .filter{font-size:10px;padding:3px 3px;line-height:1.15;white-space:normal}.activity-dock-body{padding:0 7px}.activity-row{gap:5px}.activity-status{margin:0 7px 4px;font-size:11px}
   .footer{padding:13px 9px;font-size:11px}
 }
-@container (max-width:420px){.map-list{grid-template-columns:1fr}.map-detail-thumb{width:52px;height:52px}.demo-controls .button-row{width:100%}.demo-controls button{flex:1}}
+@container (max-width:420px){.map-list{grid-template-columns:1fr}.map-detail-thumb{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 /* Alpha 6: compact hints, synchronized detached panels and adjustable dock widths. */

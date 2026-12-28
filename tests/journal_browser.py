@@ -80,8 +80,8 @@ async def main():
                 popped_journal=await pi.value
                 await expect(popped_journal.get_by_role('heading',name='Investigation Journal')).to_be_visible()
                 await expect(page.get_by_role('heading',name='Journal is popped out')).to_be_visible()
-                popped_journal.once('dialog',lambda d:d.accept())
-                await popped_journal.locator('[data-action="demo-goal:maps"]').click()
+                # Change the simulated test backend directly; the released UI has no demo controls.
+                await journal.reroll_demo('maps')
                 await expect(truck.locator('#truck-summary')).not_to_contain_text('Souls')
                 await expect(popped_journal.locator('.victory-check')).to_be_visible()
                 await expect(log.locator('#activity-body')).to_contain_text('Demo room loaded')

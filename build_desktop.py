@@ -8,7 +8,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parent
 NAME='Phasmopelago Journal'
-VERSION='2.0.0-alpha9'
+VERSION='2.0.0-alpha10'
 PACKAGE=ROOT/'phasmophobia_manual'
 
 def main():
@@ -57,7 +57,8 @@ def main():
     (output/'START_HERE.txt').write_text(
         'Phasmopelago Journal '+VERSION+' (Windows x64 desktop preview)\n\n'
         'Extract the ZIP. Run Phasmopelago Journal.exe. Python and app libraries are included.\n'
-        'You can open a practice room from the connection screen.\n'
+        'Enter the Archipelago room port, player slot name, and optional room password.\n'
+        'Full custom server addresses are supported.\n'
         'Requires Microsoft Edge WebView2 Runtime (normally present on Windows 11).\n'
         'This is a single-executable preview; it is not code signed.\n'
         'Use your existing v1.9 APWorld; no game IDs or seed options have changed.\n'
