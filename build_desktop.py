@@ -8,7 +8,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parent
 NAME='Phasmopelago Journal'
-VERSION='2.0.0-alpha8'
+VERSION='2.0.0-alpha9'
 PACKAGE=ROOT/'phasmophobia_manual'
 
 def main():

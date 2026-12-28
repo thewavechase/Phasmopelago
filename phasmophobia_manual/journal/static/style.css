@@ -512,4 +512,4 @@ a{color:var(--accent)}
   .truck-dock{padding:0 0 0 7px}.activity-dock{padding:0 7px 0 0}
 }
 /* Let the truck and stored equipment grow with the inventory panel. */
-.truck-vehicle,.popup .truck-vehicle{width:100%;max-width:none}
+.truck-vehicle,.popup .truck-vehicle{width:100%;max-width:none;aspect-ratio:8/15}

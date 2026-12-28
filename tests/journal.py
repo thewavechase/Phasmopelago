@@ -1,6 +1,7 @@
 """Journal smoke tests: actual HTTP, mock AP socket, shared gameplay and options."""
 import asyncio
 import json
+import re
 import struct
 import tempfile
 import urllib.request
@@ -51,6 +52,20 @@ async def main():
     await journal.perform('buy',remote['id'])
     assert journal.snapshot()['coin']['balance']==6
     assert journal.snapshot()['goal']['progress']==5
+    # A paid/malformed own-coin offer cannot be purchased even if it
+    # bypasses the UI, and only the exact free local filler is auto-claimed.
+    other=next(e for e in journal.phasmo_shop_stock if e.get('remote') and e['id']!=remote['id'])
+    saved_offer=dict(other)
+    other.update(item=K.COIN,remote=False,recipient_slot=journal.slot,advancement=False)
+    assert not J.free_coin_fallback(other,journal.slot)
+    assert not journal.phasmo_buy(other['id'])
+    assert all(e['id']!=other['id'] for e in journal.snapshot()['shop'])
+    other.update(price=0)
+    assert J.free_coin_fallback(other,journal.slot)
+    assert not J.free_coin_fallback(dict(other,advancement=True),journal.slot)
+    assert not J.free_coin_fallback(dict(other,recipient_slot=2),journal.slot)
+    assert not J.local_coin_offer(dict(other,remote=True,recipient_slot=2))
+    other.clear();other.update(saved_offer)
     try: await journal.perform('buy',remote['id'])
     except ValueError: pass
     else: raise AssertionError('Duplicate purchase accepted')
@@ -76,8 +91,16 @@ async def main():
         req=urllib.request.Request(base+path,headers=headers,data=None if payload is None else json.dumps(payload).encode())
         with urllib.request.urlopen(req,timeout=5) as r:return r.read()
     try:
-        assert b'Phasmopelago Journal' in await asyncio.to_thread(request,'')
-        assert b'function journal' in await asyncio.to_thread(request,'app.js')
+        html=(await asyncio.to_thread(request,'')).decode()
+        app=(await asyncio.to_thread(request,'app.js')).decode()
+        css=(await asyncio.to_thread(request,'style.css')).decode()
+        assert 'Phasmopelago Journal' in html
+        assert 'function journal' in app
+        assert 'src="/art/truck.webp"' in html
+        # Catch stale filename references in the actual HTML/CSS/JS, not
+        # merely the server's independent allowlist.
+        for path in set(re.findall(r'/art/[a-zA-Z0-9._-]+\.(?:webp|png|jpg|jpeg|svg)',html+css+app)):
+            assert await asyncio.to_thread(request,path[1:]),path
         for name in S.ART:
             name+='.webp'
             art=await asyncio.to_thread(request,'art/'+name)
@@ -150,6 +173,8 @@ async def main():
              for n in f['starts']+[K.COIN]*20+[K.SOUL]*2]
     local=next(e for e in slot['phasmo_shop_stock'] if e['item']=='Soul')
     remote=next(e for e in slot['phasmo_shop_stock'] if e.get('remote'))
+    fallback=next(e for e in slot['phasmo_shop_stock'] if e.get('remote') and e is not remote)
+    fallback.update(item=K.COIN,price=0,remote=False,recipient_slot=1,recipient_name='PhasmoPlayer',advancement=False)
     starter=f['slot']['phasmo_starting_maps'][0]
     normal=C.LOCATION_IDS[starter+' - Collect the bone']
     received=list(initial);checked=set();packets=[]
@@ -206,7 +231,12 @@ async def main():
         addr='ws://127.0.0.1:'+str(mock_server.sockets[0].getsockname()[1])
         await journal.connect(addr,'PhasmoPlayer','')
         await until(lambda: journal.phasmo_ready)
-        assert journal.snapshot()['coin']['balance']==20
+        await until(lambda: fallback['id'] in journal.checked_locations and journal.phasmo_counts()[K.COIN]==21)
+        assert journal.snapshot()['coin']['balance']==21
+        assert journal.snapshot()['coin']['spent']==0
+        assert all(e['id']!=fallback['id'] for e in journal.snapshot()['shop'])
+        assert not journal.phasmo_buy(fallback['id'])
+        assert sum(fallback['id'] in p.get('locations',[]) for p in packets if p['cmd']=='LocationChecks')==1
         assert journal.snapshot()['hint']['cost']==10 and journal.snapshot()['hint']['points']==20
         locked_hint=next(n for n in journal.hintable() if n.startswith(K.GEAR_PREFIX))
         before=journal.phasmo_counts().copy()
@@ -232,22 +262,23 @@ async def main():
         assert journal.phasmo_ready and journal.mode=='live'
         await journal.perform('buy',remote['id'])
         await until(lambda: remote['id'] in journal.checked_locations)
-        assert journal.snapshot()['coin']['balance']==16
+        assert journal.snapshot()['coin']['balance']==17
         assert any(e['text']=='Sent Climbing Gear to PEAK Alias' and e['kind']=='sent' and e['mine'] for e in journal.snapshot()['activity'])
         await journal.perform('buy',local['id'])
         await until(lambda: local['id'] in journal.checked_locations)
         assert journal.snapshot()['goal']['progress']==3
         assert sum(e['text']=='PhasmoPlayer found Soul' and e['kind']=='received' for e in journal.snapshot()['activity'])==1
-        assert journal.snapshot()['coin']['balance']==8
+        assert journal.snapshot()['coin']['balance']==9
         await journal.perform('check',normal)
         await until(lambda: normal in journal.checked_locations)
-        assert journal.snapshot()['coin']['balance']==9
+        assert journal.snapshot()['coin']['balance']==10
         await journal.disconnect()
         await journal.connect(addr,'PhasmoPlayer','')
         await until(lambda: journal.phasmo_ready)
-        assert journal.snapshot()['coin']['balance']==9
+        assert journal.snapshot()['coin']['balance']==10
         assert journal.snapshot()['goal']['progress']==3
-        assert journal.phasmo_shop_checked=={local['id'],remote['id']}
+        assert journal.phasmo_shop_checked=={local['id'],remote['id'],fallback['id']}
+        assert sum(fallback['id'] in p.get('locations',[]) for p in packets if p['cmd']=='LocationChecks')==1
         # Server-side goal receipt; manually add simulated incoming goal items.
         journal.items_received.extend([journal.item(K.SOUL) for _ in range(slot['phasmo_goal_target']-3)])
         assert journal.phasmo_goal_met()

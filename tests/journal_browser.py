@@ -28,6 +28,10 @@ async def main():
                 await page.goto(url)
                 await expect(page.get_by_role('heading',name='Investigation Journal')).to_be_visible()
                 await expect(page.locator('#truck-summary')).to_contain_text('Souls')
+                await expect(page.locator('.truck-image')).to_be_visible()
+                assert await page.locator('.truck-image').evaluate('(img) => img.complete && img.naturalWidth > 0')
+                await expect(page.locator('.truck-item').first).to_be_visible()
+                old_truck=(await page.locator('.truck-image').bounding_box())['width']
                 # Dock width resize changes the actual rendered grid, not merely a JS variable.
                 dock=page.locator('#truck-inventory')
                 old=(await dock.bounding_box())['width']
@@ -37,6 +41,7 @@ async def main():
                 for _ in range(3):await page.keyboard.press('ArrowLeft')
                 await asyncio.sleep(.5)
                 assert (await dock.bounding_box())['width']>old+40
+                assert (await page.locator('.truck-image').bounding_box())['width']>old_truck+40
                 assert (await page.locator('#main-content').bounding_box())['width']>=main_width-2
                 assert await page.evaluate("preferences.truck_width")>=old+40
                 await page.locator('#truck-inventory [data-action=remaining]').click()

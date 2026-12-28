@@ -1,4 +1,4 @@
-# Phasmopelago Journal — 2.0 alpha 8
+# Phasmopelago Journal — 2.0 alpha 9
 
 A standalone companion for Phasmophobia (Manual) Archipelago, built on the v1.9.0 generator. **This is not a new APWorld release.** Your current v1.9 APWorld and seeds are unchanged.
 
@@ -15,6 +15,11 @@ A standalone companion for Phasmophobia (Manual) Archipelago, built on the v1.9.
 For live testing, double-click `Start_Journal.bat`. The connection screen opens automatically; enter your room server address, exact player slot name, and room password if required. A hostname and port defaults to secure WebSocket; use `ws://hostname:port` explicitly for a self-hosted server that does not use TLS. The default port is 38281 when omitted. Once the connection and inventory synchronization succeed, the startup view automatically closes and the Journal opens. Click the connection indicator in the header if you need to disconnect or reconnect. Do not enter passwords for an untrusted room.
 
 On other operating systems: `python3 -m pip install -r requirements-journal.txt`, then `python3 launch_journal.py --demo` (or omit `--demo` to connect). It runs entirely on your own computer, using an authenticated loopback-only web server. Its printed URL is private. No hosting account is needed.
+
+## Alpha 9 — truck inventory and shop fallback repair
+
+- The truck illustration now references the packaged WebP file, and its layout has a reserved aspect ratio so the unlocked equipment remains visible. The Windows packaged startup test waits for the image and inventory icons to render.
+- Local Phasmocoin fallback placements in randomized multiworld shop slots are hidden and cannot be purchased. Only the actual zero-cost, local, non-advancement fallback placements are collected automatically at inventory synchronization through ordinary Archipelago location checks and server receipts, once per location. No currency is fabricated or spent. Foreign rewards remain visible and purchasable. Existing v1.9 seeds and protocol IDs are unchanged.
 
 ## Alpha 8 — Windows startup repair
 

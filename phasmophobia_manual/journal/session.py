@@ -12,7 +12,7 @@ from .activity import RoomActivity, styled
 from .demo_plan import showcase, fresh
 from ..client.session import PhasmoSessionMixin
 from ..logic.constants import (GAME_NAME, MAPS, MAP_PREFIX, TROPHY_PREFIX, GEAR_PREFIX, STARTER_GEAR,
-    OPTIONAL_GEAR, COIN, SOUL, PROGRESSIVE_DIFFICULTY, DIFFICULTIES, GOAL_NAME, SHOP_PREFIX, RNG_CATEGORIES, DIFFICULTY_UNLOCKS)
+    OPTIONAL_GEAR, COIN, SOUL, PROGRESSIVE_DIFFICULTY, DIFFICULTIES, GOAL_NAME, SHOP_PREFIX, MULTIWORLD_PREFIX, RNG_CATEGORIES, DIFFICULTY_UNLOCKS)
 from ..logic.requirements import requirement_terms, randomized_gear_for_mode, victory_requirements
 from ..logic.victory import unlocked_difficulty
 from ..shop.wallet import balance, offer_status, spent_coins
@@ -35,6 +35,17 @@ def address_for(raw):
 
 def network_item(obj):
     return SimpleNamespace(**{k: int(obj[k]) for k in ('item','location','player','flags')})
+
+def local_coin_offer(entry):
+    """A local currency reward is never an item a player can purchase."""
+    return entry.get('item') == COIN and not entry.get('remote')
+
+def free_coin_fallback(entry, player):
+    """Only actual free, non-advancement fallback locations may auto-complete."""
+    return (local_coin_offer(entry) and entry.get('randomized') is True
+            and entry.get('remote') is False and entry.get('advancement') is False
+            and entry.get('recipient_slot') == player and entry.get('price') == 0
+            and entry['location'].startswith(MULTIWORLD_PREFIX))
 
 class Journal(PhasmoSessionMixin):
     game = GAME_NAME
@@ -101,6 +112,32 @@ class Journal(PhasmoSessionMixin):
             for loc in sorted(pending):
                 self.log('Completed: '+LOCATION_NAMES[loc], 'success')
 
+    def phasmo_buy(self, offer_id):
+        # No UI or HTTP purchase route can buy one's own currency.
+        if any(e['id'] == offer_id and local_coin_offer(e) for e in self.phasmo_shop_stock):
+            return False
+        return super().phasmo_buy(offer_id)
+
+    async def collect_free_coin_fallbacks(self):
+        # APWorld reserves local non-advancement currency as a safe fill
+        # fallback when a multiworld slot cannot hold a foreign reward.
+        # Retain its real location and claim it once with normal server
+        # receipts; never mint currency locally in a live room.
+        if not (self.phasmo_ready and self.full_item_sync and self.server):
+            return
+        ids = sorted(e['id'] for e in self.phasmo_shop_stock
+                     if free_coin_fallback(e, self.slot) and self.queue_manual_check(e['id']))
+        if not ids:
+            return
+        if self.mode == 'live':
+            await self.send({'cmd':'LocationChecks','locations':ids})
+            self.log(f'Automatically collecting {len(ids)} free Phasmocoin from unused shop slots.','info')
+        elif self.mode == 'demo':
+            for loc in ids:
+                self.items_received.append(self.item(COIN,loc,self.slot))
+            self.acknowledge(ids)
+            self.log(f'Received {len(ids)} free Phasmocoin from unused shop slots.','received',item=COIN)
+
     def item(self, name, location=-2, player=0):
         return SimpleNamespace(item=ITEM_IDS[name], location=location, player=player, flags=0)
 
@@ -139,6 +176,7 @@ class Journal(PhasmoSessionMixin):
             self.log('Received 18 Phasmocoin', 'received', item=COIN)
             self.log('Unlocked Intermediate difficulty', 'received', item='Intermediate difficulty', flags=1)
             self.log('Access granted: 10 Ridgeview Court', 'received', item='10 Ridgeview Court', flags=1)
+        await self.collect_free_coin_fallbacks()
 
     async def reroll_demo(self, goal):
         if self.mode != 'demo' or not self.phasmo_ready:
@@ -229,6 +267,7 @@ class Journal(PhasmoSessionMixin):
                 self.log('Inventory synchronized. Checks are ready.', 'success')
             self.phasmo_ready = True
             self.status = 'Connected'
+            await self.collect_free_coin_fallbacks()
 
     async def run_connection(self, url, password):
         import websockets
@@ -485,7 +524,7 @@ class Journal(PhasmoSessionMixin):
                  'randomized':g in randomized_gear_for_mode(slot.get('equipment_randomization'))}
                 for g in STARTER_GEAR+OPTIONAL_GEAR] if slot else []
         stock = [{**e,'status':'Released' if e['id'] in self.released_shop else offer_status(e,self.phasmo_shop_stock,self.phasmo_shop_checked,
-            self.phasmo_shop_pending,counts,ready)} for e in self.phasmo_shop_stock]
+            self.phasmo_shop_pending,counts,ready)} for e in self.phasmo_shop_stock if not local_coin_offer(e)]
         p,t = self.phasmo_goal_progress()
         return dict(mode=self.mode,status=self.status,ready=ready,name=self.name,room=self.room,
             maps=maps,checks=rows,gear=gear,shop=stock,

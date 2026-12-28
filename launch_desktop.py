@@ -81,7 +81,14 @@ def self_test(desktop):
                         time.sleep(.2)
                     else:
                         raise RuntimeError('Native JS bridge round trip failed.')
-                    logging.info('Native Journal window and JS bridge verified.')
+                    deadline=time.monotonic()+15
+                    while time.monotonic()<deadline:
+                        if window.evaluate_js("Boolean(document.querySelector('.truck-image')?.naturalWidth > 0 && document.querySelector('.truck-image')?.getBoundingClientRect().height > 100 && document.querySelector('.truck-item')?.getBoundingClientRect().height > 5)"):
+                            break
+                        time.sleep(.2)
+                    else:
+                        raise RuntimeError('Truck image or inventory icons did not render.')
+                    logging.info('Native Journal window, JS bridge and visible truck inventory verified.')
                     verified.append(True)
                 except Exception as exc:
                     failures.append(exc)
