@@ -1,33 +1,43 @@
 # Phasmopelago — Phasmophobia Archipelago (Manual)
 
-![Phasmopelago emblem](phasmophobia_manual/journal/static/art/phasmopelago.webp)
+<p align="center"><img src="phasmophobia_manual/journal/static/art/phasmopelago.webp" width="200" alt="Phasmopelago logo"></p>
 
 **An unofficial Phasmophobia APWorld for the Archipelago multiworld randomizer.** Unlock investigation maps and equipment, identify ghost types, use cursed possessions, and send checks to friends playing other Archipelago games. Play solo or as part of a multiworld, with customizable difficulty and victory settings.
 
-> This is a **Manual** integration, not an in-game mod. Checks and unlock restrictions are tracked by the Manual client and followed by the player. It does not read or modify Phasmophobia's game files.
+> This is a **Manual** integration, not an in-game mod. Checks and unlock restrictions are tracked in Phasmopelago Journal (or the bundled Manual client) and followed by the player. It does not read or modify Phasmophobia's game files.
 
-## Download — stable v1.9.0 / 2.0 preview in development
+## Download — v2.0.0
 
-- **[Download phasmophobia_manual.apworld](./phasmophobia_manual.apworld?raw=true)** — ready-to-install integration.
-- [Example player YAML](./Phasmophobia_Manual.yaml?raw=true) — optional; all default settings are included.
-- [Full rules and gameplay guide](./RULES.md).
-- [Release history](./CHANGELOG.md).
-- [Complete source and build package (ZIP)](./Phasmophobia_Archipelago_GitHub_Release.zip?raw=true).
+**[Phasmopelago v2.0.0 release](https://github.com/thewavechase/Phasmopelago/releases/tag/v2.0.0)**
+
+- **[Phasmopelago Journal — Windows x64](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.0/Phasmopelago_Journal_v2.0.0_Windows_x64.zip)** — portable companion app, no Python installation required.
+- **[phasmophobia_manual.apworld](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.0/phasmophobia_manual.apworld)** — Archipelago world for generating seeds.
+- [Example player YAML](./Phasmophobia_Manual.yaml?raw=true) — optional; the Journal includes an options editor.
+- [Full rules and gameplay guide](./RULES.md) · [Changelog](./CHANGELOG.md) · [Journal guide and developer notes](./JOURNAL_PREVIEW.md).
 
 ## Installation
 
 1. Install [Archipelago](https://archipelago.gg/) on your computer.
-2. Download the APWorld above. In the Archipelago Launcher, choose **Install APWorld**, select the downloaded file, and restart the launcher. Alternatively, place the file in the installation's `custom_worlds` folder. **Keep its exact filename**, `phasmophobia_manual.apworld`.
-3. Open **Options Creator** in the Launcher. Choose **Phasmophobia (Manual)**, set your player slot name, customize any options, and export your YAML. If using the example YAML, change its slot name before generating.
-4. Put the YAML in the host's `Players` folder, alongside other players' YAMLs if playing a multiworld. Generate locally with Archipelago's **Generate** tool, then host the generated room.
-5. On the hosted room page, download the **patch file (`.apmanual`)** for your Phasmophobia player slot.
-6. Drag and drop the downloaded `.apmanual` file into the **Archipelago Launcher** window to install the Manual Client. Follow any installation prompts, then close the Launcher completely and relaunch it so the client appears.
-7. Open the dedicated **Phasmophobia (Manual)** client from the Launcher. Enter the server address, port, and your slot name; the exact game ID is `Phasmophobia (Manual)`.
-8. Check your starting inventory for your maps, then complete real investigations and claim their earned checks.
+2. Download the APWorld above. In the Archipelago Launcher choose **Install APWorld**, select the file, and restart the launcher. Or put it in the installation's `custom_worlds` folder. Keep the exact filename `phasmophobia_manual.apworld`.
+3. Download and extract the Journal ZIP, then run **Phasmopelago Journal.exe**. The Windows x64 build includes Python and app dependencies and uses Microsoft Edge WebView2 (normally included with Windows 11). It is unsigned.
+4. Open **YAML Editor** in the Journal or **Options Creator** in the Launcher. Choose the player slot name and options for **Phasmophobia (Manual)**, then export the YAML.
+5. Place the player YAML in the host's `Players` folder, alongside the other players' YAMLs. Generate locally with Archipelago's **Generate** tool.
+6. Host the generated ZIP using Archipelago's web host or locally with `ArchipelagoServer.exe`.
+7. Open the Journal and enter the hosted room's port, your exact case-sensitive slot name and an optional room password. For a local host, enter `localhost:38281` (or the actual local server port). Start completing real investigations and submit checks as you earn them.
 
-If replacing an older APWorld, remove the earlier copy first. Start a **new** seed if changing APWorld versions or options. Due to the custom game ID, use the bundled dedicated client rather than another Manual world's client.
+### Journal features
 
-## Default settings (v2.0 preview)
+- Investigation checklist, randomized media objectives, ghost and cursed-object discoveries, and map-win confirmation.
+- Truck inventory with equipment images, Phasmocoin, current difficulty, Souls when applicable, and hints for locked upgrades.
+- Resizable and detachable panels; optional black activity log, adjustable log text and live chat/commands.
+- Always-open Phasmocoin shop with visible items and recipients, an affordable-listing count, and a **Go back to Journal** button.
+- Built-in YAML option editor, import/export, local preference persistence, and optional confirmation prompts.
+
+The bundled Archipelago Manual client remains available as an alternative. On a web-hosted room, download your slot's `.apmanual` file, open it in the Archipelago Launcher, and connect using the dedicated **Phasmophobia (Manual)** client.
+
+**Compatibility:** the project is now named Phasmopelago; the internal AP game ID, YAML key and APWorld filename have not changed. Existing compatible rooms can use the Journal without regenerating. Use the v2.0 APWorld to generate new seeds with the new defaults and cleaner shop.
+
+## Default settings (v2.0)
 
 | Option | Default |
 | --- | --- |
@@ -97,16 +107,16 @@ Use each cursed possession at least once on any unlocked map: Haunted Mirror, Mu
 - Restrict yourself to the maps and equipment enabled by your AP inventory.
 - The starter evidence gear is available in the default mode. Optional gear becomes available when its item is received.
 - Check off locations only after completing the relevant action or confirming the contract results. Wins require correct identification and survival on the selected difficulty, plus the Perfect Investigation bonus on the same contract when required.
-- Phasmocoin can be spent in the dedicated shop tab, and Phasmophobia's own account level, money and equipment tiers still apply.
+- Phasmocoin can be spent in the Journal shop, and Phasmophobia's own account level, money and equipment tiers still apply.
 - DeathLink is not offered.
 
 See [RULES.md](./RULES.md) for the complete rules.
 
 ## Compatibility, feedback and contributing
 
-This is a community project. The author successfully completed a full four-player v1.7.3 multiworld with Phasmophobia, PEAK, Noita and Autopelago. v1.9.0 is a maintenance-only update of v1.8.0: all 59 item IDs and 1,348 location IDs, data tables, settings, and game behavior are preserved. Its 80 deterministic seed-plan snapshots match v1.8.0, 2,116 option/seed checks and 720 isolated native restrictive-fill checks pass using Archipelago 0.6.8, and the client/receipt/wallet/shop-panel harnesses pass. Full Launcher output generation and live Phasmophobia playtesting with this release remain recommended. If you encounter a problem, open a GitHub issue with your Archipelago version, selected options, and any relevant error logs (remove private server details first).
+This is a community project. The author successfully completed a full four-player v1.7.3 multiworld with Phasmophobia, PEAK, Noita and Autopelago. Version 2.0 preserves all 59 item IDs and 1,348 location IDs. The automated validation workflow checks deterministic generation, varied options, native restrictive fill using Archipelago 0.6.8, the client and wallet, and the packaged Windows Journal. Full Launcher output generation and live Phasmophobia playtesting with this release remain recommended. If you encounter a problem, open a GitHub issue with your Archipelago version, selected options, and any relevant error logs (remove private server details first).
 
-The APWorld is built from the included Python package and JSON data; no Phasmophobia executable or game assets are distributed. Download and extract the complete source ZIP above. From its extracted project folder, rebuild locally with Python 3.10+:
+The APWorld is built from the included Python package and JSON data; no Phasmophobia executable or game assets are distributed. Download and extract the source ZIP from the release page. From its extracted project folder, rebuild locally with Python 3.10+:
 
 ```bash
 python build_apworld.py

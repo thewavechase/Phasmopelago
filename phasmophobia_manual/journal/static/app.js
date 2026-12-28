@@ -423,10 +423,11 @@ function offerType(e){
   return 'Item';
 }
 function shop(){
-  if(!state?.maps.length)return pageHead('Phasmocoin shop','Permanent items and unlocks.')+noRoom();
+  const back=button('Go back to Journal','nav:journal','secondary');
+  if(!state?.maps.length)return pageHead('Phasmocoin shop','',back)+noRoom();
   const w=state.coin;
   const wallet='<div class="shop-wallet"><div><div class="eyebrow" style="color:var(--gold)">Available balance</div><div class="big-number">'+art('Phasmocoin','◈','shop-coin wallet-coin')+' '+w.balance+'</div></div><div class="wallet-detail"><div><b>'+w.total+'</b><small>Received</small></div><div><b>'+w.spent+'</b><small>Spent / reserved</small></div></div></div>';
-  return pageHead('Phasmocoin shop','',state.shop_enabled?'':badge('Disabled','muted'))+wallet+(state.shop.length?'<div class="shop-grid">'+state.shop.map(e=>{
+  return pageHead('Phasmocoin shop','','<div class="button-row">'+(state.shop_enabled?'':badge('Disabled','muted'))+back+'</div>')+wallet+(state.shop.length?'<div class="shop-grid">'+state.shop.map(e=>{
     const label=cleanItem(e.item);
     return '<article class="offer '+(e.remote?'remote ':'')+(['Purchased','Released'].includes(e.status)?'purchased':'')+'"><div class="offer-top">'+shopIcon(e,label)+''+badge(offerType(e),e.remote?'muted':'')+'</div><h3>'+esc(label)+'</h3>'+(e.remote?'<p>Recipient: '+esc(e.recipient_name)+'</p>':'')+'<div class="offer-bottom"><span class="price">'+art('Phasmocoin','◈','shop-coin price-coin')+' '+e.price+'</span><button class="buy-btn" data-buy="'+e.id+'" '+(e.status==='Buy'?'':'disabled')+'>'+esc(e.status==='Buy'?'Purchase':e.status)+'</button></div></article>';
   }).join('')+'</div>':'<div class="empty"><h2>No listings available</h2><p>Stock depends on the generated seed and shop settings.</p></div>');

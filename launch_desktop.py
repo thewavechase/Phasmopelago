@@ -133,11 +133,11 @@ def self_test(desktop):
                       const truck=document.querySelector('#truck-summary .shop-shortcut'),journal=document.querySelector('.section-nav .shop-shortcut');
                       const badges=[truck?.querySelector('.nav-count')?.textContent,journal?.querySelector('.nav-count')?.textContent];
                       if(!truck||!journal)throw Error('Shop entry points are missing');
-                      truck.click();const fromTruck=page==='shop';setPage('journal');
-                      document.querySelector('.section-nav .shop-shortcut').click();const fromJournal=page==='shop';setPage('journal');
-                      return {badges,expected:String(affordableShopCount()),fromTruck,fromJournal,topShop:!!document.querySelector('.nav[data-page=shop]')};
+                      truck.click();const fromTruck=page==='shop';document.querySelector('#page [data-action="nav:journal"]').click();const backFromTruck=page==='journal';
+                      document.querySelector('.section-nav .shop-shortcut').click();const fromJournal=page==='shop';document.querySelector('#page [data-action="nav:journal"]').click();const backFromJournal=page==='journal';
+                      return {badges,expected:String(affordableShopCount()),fromTruck,fromJournal,backFromTruck,backFromJournal,topShop:!!document.querySelector('.nav[data-page=shop]')};
                     })()""")
-                    assert shop['fromTruck'] and shop['fromJournal'] and not shop['topShop'] and shop['badges']==[shop['expected']]*2,shop
+                    assert shop['fromTruck'] and shop['fromJournal'] and shop['backFromTruck'] and shop['backFromJournal'] and not shop['topShop'] and shop['badges']==[shop['expected']]*2,shop
 
                     logo=window.evaluate_js("Boolean(document.querySelector('.brand-icon')?.complete && document.querySelector('.brand-icon')?.naturalWidth)")
                     assert logo,'Phasmopelago emblem did not render'

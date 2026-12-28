@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0 — Phasmopelago and the Journal
+
+- Rebrand to Phasmopelago, with the creator-supplied logo and a portable, standalone Windows x64 Journal. The APWorld filename and internal game ID are unchanged.
+- Integrated investigation checklist, equipment/truck inventory, visible actual Phasmocoin shop items, hints, chronological multiworld activity console with chat/commands, and persistent YAML editor.
+- Optional paper dimming, black activity log, independent log text size, confirmations, adjustable truck equipment icons (72 px default), resizable/detachable docks and Reset Layout.
+- Both Shop shortcuts display the affordable listing count. A Go back to Journal button returns from the shop.
+- New seed defaults: progressive difficulty enabled; five distinct perfect Nightmare Map Wins; starting media equipment preserved. Unused local filler shop slots are removed from new seeds; no Phasmocoin can be purchased. Existing protocol IDs are retained.
+- Legacy compatible rooms remain playable. Install this release's APWorld for new seeds; the Journal is a separate companion program.
+
 ## 1.9.0 — Maintenance and release validation
 
 - No gameplay, default, balance, location, or item data changes. Keeps data version 14 and seed slot format compatible.

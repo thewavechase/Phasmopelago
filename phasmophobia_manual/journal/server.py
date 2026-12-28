@@ -126,7 +126,7 @@ def start_http(journal, loop, preferences_path=None):
 async def main_async(open_browser=True):
     journal=Journal()
     server,url=start_http(journal,asyncio.get_running_loop())
-    print('Phasmopelago Journal 2.0 Alpha 12\n'+url+'\nPress Ctrl+C to close.',flush=True)
+    print('Phasmopelago Journal 2.0.0\n'+url+'\nPress Ctrl+C to close.',flush=True)
     if open_browser:
         await asyncio.to_thread(webbrowser.open,url)
     try:

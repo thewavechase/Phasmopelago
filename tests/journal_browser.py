@@ -123,6 +123,9 @@ async def main():
                 await expect(page.locator('#activity-dock')).to_be_visible()
                 # Shop image dimensions, balances and hidden descriptions.
                 await page.locator('.section-nav [data-action=open-shop]').click()
+                await page.get_by_role('button',name='Go back to Journal').click()
+                await expect(page.get_by_role('heading',name='Investigation Journal')).to_be_visible()
+                await page.locator('.section-nav [data-action=open-shop]').click()
                 await expect(page.locator('.shop-wallet .wallet-coin')).to_be_visible()
                 await expect(page.locator('.price-coin').first).to_be_visible()
                 assert set(await page.locator('.offer-icon').evaluate_all('(els)=>els.map(e=>e.getBoundingClientRect().width)'))=={78}

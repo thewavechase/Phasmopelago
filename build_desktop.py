@@ -8,7 +8,7 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parent
 NAME='Phasmopelago Journal'
-VERSION='2.0.0-alpha12'
+VERSION='2.0.0'
 PACKAGE=ROOT/'phasmophobia_manual'
 
 def main():
@@ -55,13 +55,13 @@ def main():
     shutil.copy2(exe,output/exe.name)
     shutil.copy2(ROOT/'LICENSE',output/'LICENSE.txt')
     (output/'START_HERE.txt').write_text(
-        'Phasmopelago Journal '+VERSION+' (Windows x64 desktop preview)\n\n'
+        'Phasmopelago Journal '+VERSION+' (Windows x64 portable application)\n\n'
         'Extract the ZIP. Run Phasmopelago Journal.exe. Python and app libraries are included.\n'
         'Enter the Archipelago room port, player slot name, and optional room password.\n'
         'Full custom server addresses are supported.\n'
         'Requires Microsoft Edge WebView2 Runtime (normally present on Windows 11).\n'
-        'This is a single-executable preview; it is not code signed.\n'
-        'Alpha 12 is a Journal-only update. Keep your Alpha 11 APWorld and existing room. Existing v1.9 rooms remain compatible.\n'
+        'This is a portable single-executable application; it is not code signed.\n'
+        'Use the included v2.0.0 APWorld for newly generated seeds. Existing v1.9-compatible rooms can continue using the Journal. Alpha 11/12 rooms do not need to be regenerated for this client update.\n'
         'Closing the main window closes the detached windows and disconnects the room.\n'
         'If the downloaded file is blocked, check Properties on this ZIP before extracting.\n'
         'If launch fails, see %LOCALAPPDATA%\\Phasmopelago Journal\\desktop.log.\n',

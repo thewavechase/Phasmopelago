@@ -1,6 +1,8 @@
-# Phasmopelago Journal — 2.0 alpha 12 (development)
+# Phasmopelago Journal — 2.0.0
 
-A standalone companion for Phasmophobia (Manual) Archipelago. Alpha 12 uses the Alpha 11 APWorld, which includes a revised APWorld for new seeds; the Journal remains compatible with existing v1.9 rooms. The stable release remains unchanged until explicitly published.
+A standalone companion for Phasmophobia (Manual) Archipelago. This is the official Phasmopelago 2.0 release, based on the tested Alpha 12 Journal and Alpha 11 APWorld. It includes a Go back to Journal button in the shop. Existing v1.9-compatible rooms can connect without a new seed; generate on v2.0 for the new defaults and cleaned-up shop.
+
+The historical development notes below document earlier preview builds, not the current release behavior.
 
 ## Quick start (Windows)
 
@@ -57,7 +59,7 @@ For source-based browser use only, install requirements-journal.txt with Python 
 
 ### Build on Windows (developers only)
 
-Install Python 3.12 x64, open the source folder, and run `Build_Desktop_Windows.bat`. The generated ZIP is placed in `dist`. The temporary development branch has a Windows CI workflow that builds and tests the executable without publishing a release. Players use the compiled ZIP and do not need these developer dependencies.
+Install Python 3.12 x64, open the source folder, and run `Build_Desktop_Windows.bat`. The generated ZIP is placed in `dist`. The Windows CI workflow builds and tests the executable; tagged stable release assets are published after the world and desktop validation passes. Players use the compiled ZIP and do not need these developer dependencies.
 
 ## Alpha 6 changes (historical)
 

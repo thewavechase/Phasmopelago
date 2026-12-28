@@ -1,6 +1,6 @@
-# Phasmopelago (Phasmophobia Manual) — v2.0 preview
+# Phasmopelago (Phasmophobia Manual) — v2.0
 
-Game ID: `Phasmophobia (Manual)`. This is an unofficial Manual integration, not an in-game mod. The player earns checks in Phasmophobia and records them in the Manual client.
+Game ID: `Phasmophobia (Manual)`. This is an unofficial Manual integration, not an in-game mod. The player earns checks in Phasmophobia and records them in Phasmopelago Journal or the bundled Manual client.
 
 ## Recommended defaults
 
@@ -16,7 +16,7 @@ Game ID: `Phasmophobia (Manual)`. This is an unofficial Manual integration, not 
 
 ## Configure a new seed
 
-Install the APWorld, restart Archipelago Launcher, open Options Creator and choose Phasmophobia (Manual). Export your YAML into the host's Players folder, or use the bundled example YAML with your player name. Settings are fixed at generation; a new seed is required after an update.
+Install the APWorld, restart Archipelago Launcher, then use the Phasmopelago Journal YAML Editor or open Options Creator and choose Phasmophobia (Manual). Export your YAML into the host's Players folder, or use the bundled example YAML with your player name. Settings are fixed at generation; generate a new seed to change them. Journal-only updates do not require a new seed.
 
 ### Maps
 
