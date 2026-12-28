@@ -38,24 +38,37 @@ async def main():
                 handle=page.locator('[data-resize=truck]')
                 main_width=(await page.locator('#main-content').bounding_box())['width']
                 await handle.focus()
-                for _ in range(3):await page.keyboard.press('ArrowLeft')
+                for _ in range(3):await page.keyboard.press('ArrowRight')
                 await asyncio.sleep(.5)
                 assert (await dock.bounding_box())['width']>old+40
                 assert (await page.locator('.truck-image').bounding_box())['width']>old_truck+40
-                assert (await page.locator('#main-content').bounding_box())['width']>=main_width-2
-                assert await page.evaluate("preferences.truck_width")>=old+40
+                assert (await page.locator('#main-content').bounding_box())['width']<main_width-40
+                assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
                 await expect(page.locator('#truck-hint-summary')).to_be_visible()
                 assert await page.locator('.map-tile').count()==len(journal.snapshot()['maps'])
                 assert await page.locator('.map-list').evaluate('(el)=>el.scrollHeight<=el.clientHeight+1')
                 assert await page.locator('[data-list=ghosts]').evaluate('(el)=>el.scrollHeight<=el.clientHeight+1')
-                center=page.locator('[data-resize=journal]')
+                center=page.locator('[data-resize=activity]')
                 before=(await page.locator('#main-content').bounding_box())['width']
                 await center.focus()
                 await page.keyboard.press('ArrowRight')
                 await asyncio.sleep(.2)
                 assert (await page.locator('#main-content').bounding_box())['width']>=before+15
                 await page.keyboard.press('ArrowLeft')
-                await asyncio.sleep(.2)
+                await page.locator('.nav[data-page=settings]').click()
+                await page.locator('#pref-activity_black').check()
+                await expect(page.locator('#activity-dock')).to_have_css('background-color','rgb(0, 0, 0)')
+                await page.locator('[data-action=log-font-up]').click()
+                await expect(page.locator('.activity-row').first).to_have_css('font-size','16px')
+                await page.locator('[data-action=reset-layout]').click()
+                await expect(page.locator('#pref-activity_black')).to_be_checked()
+                await page.locator('.nav[data-page=journal]').click()
+                for width in (1280,1000,800,1600):
+                    await page.set_viewport_size({'width':width,'height':1000})
+                    await expect(page.locator('#truck-inventory')).to_be_visible()
+                    await expect(page.locator('#activity-dock')).to_be_visible()
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+                assert await page.locator('.discoveries-grid').evaluate('(e)=>e.children[1].getBoundingClientRect().left>e.children[0].getBoundingClientRect().left')
                 await page.locator('#truck-inventory [data-action=remaining]').click()
                 remaining=page.locator('#remaining-panel')
                 await expect(remaining).to_be_visible()
@@ -141,8 +154,7 @@ async def main():
                 await expect(page.locator('#yaml-name')).to_have_value('ChaseTest')
                 await page.locator('.nav[data-page=journal]').click()
                 await page.set_viewport_size({'width':390,'height':844})
-                await expect(page.locator('#truck-toggle')).to_be_visible()
-                await page.locator('#truck-toggle').click()
+                await expect(page.locator('#truck-inventory')).to_be_visible()
                 await page.locator('#truck-inventory [data-action=remaining]').click()
                 await expect(page.locator('#remaining-panel')).to_be_visible()
                 assert (await page.locator('#remaining-panel').bounding_box())['x']>=0

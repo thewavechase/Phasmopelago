@@ -22,7 +22,7 @@ a{color:var(--accent)}
 .app{min-height:100vh;display:flex;flex-direction:column}
 /* Header: dark cover, paper tabs. */
 .topbar{position:sticky;top:0;z-index:15;background:#352219f5;border-bottom:2px solid #9a7951;box-shadow:0 5px 18px #160c08a0;color:#f3e4c8;backdrop-filter:blur(12px)}
-.header-inner{min-height:var(--header-height);max-width:1900px;margin:auto;padding:0 23px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.header-inner{min-height:var(--header-height);max-width:none;margin:auto;padding:0 23px;display:flex;align-items:center;justify-content:space-between;gap:18px}
 .wordmark{display:flex;align-items:center;gap:10px;flex-shrink:0;letter-spacing:2.2px}
 .wordmark b{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:23px;line-height:1.15;font-weight:800;display:block}
 .wordmark small{display:block;color:#cfb697;font-size:10px;letter-spacing:5.5px;line-height:1.3}
@@ -49,7 +49,7 @@ a{color:var(--accent)}
 /* Three-column workspace. Optional side margins collapse completely. */
 .workspace{
   display:grid;grid-template-columns:minmax(290px,330px) minmax(0,1fr) minmax(300px,350px);
-  grid-template-areas:"truck main activity";gap:16px;width:100%;max-width:1900px;flex:1;
+  grid-template-areas:"truck main activity";gap:16px;width:100%;max-width:none;flex:1;
   margin:0 auto;padding:22px 20px 30px;align-items:start
 }
 .workspace.hide-truck{grid-template-columns:minmax(0,1fr) minmax(300px,350px);grid-template-areas:"main activity"}
@@ -341,33 +341,7 @@ a{color:var(--accent)}
   .tabs{grid-column:1/-1;grid-row:2;justify-content:center;align-items:stretch;gap:4px}
   .nav{flex:1;min-height:44px;max-width:160px;padding:8px 10px;border-radius:4px 4px 0 0}
   .top-right{grid-column:2;grid-row:1}
-  .workspace{display:block;padding:17px 14px 212px}
-  .workspace.hide-truck.hide-activity{padding-bottom:30px}
-  .truck-dock,.activity-dock{
-    position:fixed;top:auto;bottom:0;z-index:18;width:50%;margin:0;
-    border-radius:6px 6px 0 0;height:auto;max-height:190px;box-shadow:0 -4px 22px #190d0870
-  }
-  .truck-dock{left:0}.activity-dock{right:0}
-  .workspace.hide-truck .activity-dock,.workspace.hide-activity .truck-dock{width:100%}
-  .truck-dock-head,.activity-dock-head{padding:8px 13px 5px}
-  .truck-dock-head h2,.activity-dock-head h2{font-size:19px}
-  .activity-toggle{display:inline-flex;min-height:31px;padding:5px 10px;font-size:13px}
-  .truck-summary{padding:0 11px 7px}
-  .truck-resources{margin-bottom:4px}.truck-resources>div{padding:3px 6px}.truck-resource-icon{width:24px;height:24px;flex-basis:24px}
-  .truck-resources b{font-size:16px}.truck-resources small{font-size:10px}
-  .truck-difficulty{padding:3px 7px;font-size:12px}.truck-count{margin-top:4px;font-size:11px}
-  .truck-body,.truck-equipment-link{display:none}
-  .truck-dock.expanded,.activity-dock.expanded{max-height:60dvh}
-  .truck-dock.expanded .truck-body{display:block;max-height:calc(60dvh - 185px)}
-  .truck-dock.expanded .truck-equipment-link{display:flex}
-  .truck-vehicle{max-width:285px}.truck-equipment-link{max-width:285px;margin:4px auto 8px}
-  .activity-status{margin:0 12px 5px;font-size:12px}
-  .activity-filters{padding:0 10px 5px;gap:4px}.activity-filters .filter{min-height:27px;font-size:12px;padding:3px 5px}
-  .activity-dock-body{min-height:50px;max-height:83px;padding:0 12px}
-  .activity-dock-body .activity-row{padding:8px 0;font-size:13px}
-  .activity-dock.expanded .activity-dock-body{max-height:calc(60dvh - 103px)}
-  #toast{bottom:202px}
-  .app:has(.workspace.hide-truck.hide-activity)+#toast{bottom:22px}
+
 }
 @media(max-width:600px){
   :root{--header-height:104px;font-size:16px}
@@ -377,7 +351,7 @@ a{color:var(--accent)}
   .top-right{gap:6px}.connection-status{font-size:11px;min-height:34px;padding:5px 6px;gap:5px}
   .nav{font-size:12px;padding:7px 4px;gap:3px;white-space:normal;min-height:40px}
   .nav>span[aria-hidden="true"]{font-size:15px}.nav-count{font-size:10px;padding:0 4px}
-  .workspace{padding:10px 8px 212px}
+  .workspace{padding:10px 8px 20px}
   #page{padding:17px 12px}
   .page-head h1{font-size:28px}.page-head{align-items:flex-start;gap:9px}.page-head p{font-size:14px}
   .pill{font-size:12px;padding:4px 6px;white-space:normal}
@@ -413,18 +387,6 @@ a{color:var(--accent)}
 .detached-controls button{min-height:30px;padding:4px 8px;font-size:12px}
 .detached-journal button{margin:6px}
 .resize-handle{display:none}
-@media(min-width:1131px){
-  .workspace{grid-template-columns:minmax(0,var(--truck-width,310px)) minmax(0,1fr) minmax(0,var(--activity-width,330px))}
-  .workspace.hide-truck{grid-template-columns:minmax(0,1fr) minmax(0,var(--activity-width,330px))}
-  .workspace.hide-activity{grid-template-columns:minmax(0,var(--truck-width,310px)) minmax(0,1fr)}
-  .workspace.hide-truck.hide-activity{grid-template-columns:minmax(0,1fr)}
-  .resize-handle{display:block;position:absolute;z-index:4;top:0;bottom:0;width:10px;cursor:col-resize;touch-action:none;background:transparent}
-  .resize-truck{right:0}.resize-activity{left:0}
-  .resize-handle::after{content:"";position:absolute;left:4px;top:45%;height:42px;width:3px;border-radius:2px;background:#82694380}
-  .resize-handle:hover,.resize-handle:focus-visible{background:#86704740}
-  .resizing,.resizing *{cursor:col-resize!important;user-select:none!important}
-  .truck-dock{padding-right:7px}.activity-dock{padding-left:7px}
-}
 .popup .topbar,.popup .footer,.popup .detached-controls,.popup .resize-handle,.popup .panel-pop[data-action^="pop:"],.popup .activity-toggle{display:none!important}
 .popup .app{min-height:100dvh}
 .popup-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#352219;color:#f3e4c8;border-bottom:1px solid #9a7951}
@@ -495,15 +457,6 @@ a{color:var(--accent)}
 .offer-bottom .price-coin{width:25px;height:25px}
 @media(max-width:600px){.wordmark b{font-size:16px;letter-spacing:1px}.wordmark small{letter-spacing:3px}.wordmark{gap:6px}}
 
-/* Dock resizing changes the total layout width instead of shrinking the journal. */
-@media(min-width:1131px){
-  .workspace{grid-template-columns:minmax(0,var(--truck-width,310px)) var(--journal-track,minmax(var(--journal-floor,0px),1fr)) minmax(0,var(--activity-width,330px));min-width:var(--workspace-floor,0px)}
-  .workspace.hide-truck{grid-template-columns:var(--journal-track,minmax(var(--journal-floor,0px),1fr)) minmax(0,var(--activity-width,330px))}
-  .workspace.hide-activity{grid-template-columns:minmax(0,var(--truck-width,310px)) var(--journal-track,minmax(var(--journal-floor,0px),1fr))}
-  .workspace.hide-truck.hide-activity{grid-template-columns:var(--journal-track,minmax(var(--journal-floor,0px),1fr))}
-  .resize-truck{right:auto;left:0}.resize-activity{left:auto;right:0}
-  .truck-dock{padding:0 0 0 7px}.activity-dock{padding:0 7px 0 0}
-}
 /* Let the truck and stored equipment grow with the inventory panel. */
 .truck-vehicle,.popup .truck-vehicle{width:100%;max-width:none;aspect-ratio:8/15}
 
@@ -517,28 +470,23 @@ a{color:var(--accent)}
 .map-tile.available:not(.selected):not(.locked){background:#bed1d9;border-color:#819cae}
 .map-tile.available:not(.selected):not(.locked):hover{background:#afc8d7;border-color:#5e849e}
 .dark-mode .map-tile.available:not(.selected):not(.locked){background:#8ea9b7;border-color:#67879a}
-.discoveries-grid{grid-template-columns:1fr}
-.discovery-list{padding:0 13px}
-.discovery-list[data-list="ghosts"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
-.discovery-list[data-list="ghosts"] .check-row{min-height:50px;padding:6px 0;gap:8px}
-.discovery-list[data-list="ghosts"] .check-box{width:32px;height:32px;flex-basis:32px;font-size:20px}
-.discovery-list[data-list="ghosts"] .check-info b{font-size:14px}
-.discovery-list[data-list="ghosts"] .check-info small{font-size:12px;margin-top:1px}
+.discoveries-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.discovery-list{padding:0 8px}
+.discovery-list[data-list="ghosts"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+.discovery-list .check-row{min-height:44px;padding:5px 0;gap:5px;min-width:0}
+.discovery-list .check-box{width:25px;height:29px;flex-basis:25px;font-size:18px}
+.discovery-list .check-info b{font-size:14px}
+.discovery-list .check-info small{font-size:12px;margin-top:1px}
 .discovery-list[data-list="ghosts"] .check-row:last-child{border-bottom:1px solid #bba47c}
-@container(max-width:380px){.discovery-list[data-list="ghosts"]{grid-template-columns:1fr}}
+
 .difficulty-icon,.offer .difficulty-icon{background:#111;color:#fff;border-color:#111;text-shadow:none}
 .truck-hint-summary{flex:none;padding:3px 12px 0;margin:0;text-align:center;font-size:13px;color:var(--muted)}
 .truck-cargo{display:block;overflow:auto;scrollbar-width:thin;scrollbar-color:#93805f transparent}
-.truck-grid{grid-template-columns:repeat(auto-fit,minmax(min(var(--truck-icon-size,40px),100%),var(--truck-icon-size,40px)));justify-content:center;align-content:start;gap:3px}
+.truck-grid{grid-template-columns:repeat(auto-fit,minmax(min(var(--truck-icon-size,72px),100%),var(--truck-icon-size,72px)));justify-content:center;align-content:start;gap:3px}
 .truck-empty{margin:10px auto}
 .icon-size-control{display:grid;grid-template-columns:minmax(75px,1fr) 48px;align-items:center;gap:8px;width:min(200px,45%);flex:none}
 .icon-size-control input[type=range]{width:100%;accent-color:#697e45}
 .icon-size-control output{text-align:right;font-size:13px;font-weight:650}
-@media(min-width:1131px){
-  .workspace main{position:relative}
-  .resize-journal{right:-6px}
-  .workspace{max-width:max(1900px,var(--workspace-floor,0px))}
-}
 .confirmation{max-width:min(440px,calc(100vw - 32px));width:100%;padding:0;color:var(--text);background:#e8d4af url("/art/parchment.webp") center/cover;border:1px solid #997b4f;border-radius:8px;box-shadow:0 16px 60px #161008bd}
 .confirmation::backdrop{background:#170e0bb5;backdrop-filter:blur(2px)}
 .confirmation-heading{padding:17px 22px 12px;border-bottom:1px solid var(--line);background:#ad895b26}
@@ -548,9 +496,108 @@ a{color:var(--accent)}
 .confirmation-buttons button{min-width:105px;min-height:44px}
 .dark-mode .confirmation{background-color:#b5a481;background-blend-mode:multiply}
 
-@media(max-width:1130px){.truck-dock:not(.expanded) .truck-hint-summary{display:none}.popup .truck-dock .truck-hint-summary:not([hidden]){display:block}}
+
 
 /* The user's final, unmodified Phasmopelago emblem. */
 .brand-icon{object-fit:contain;width:50px;height:50px;background:#000;border:1px solid #94724d;transform:none;border-radius:6px}
 .connection-emblem{display:block;object-fit:contain;background:#000;border:1px solid #a4875c;border-radius:10px;width:116px;height:116px;margin:0 auto 14px}
 @media(max-width:600px){.brand-icon{width:38px;height:38px}}
+
+
+/* Alpha 12: one viewport-sized, responsive workspace. No dock changes window size. */
+.workspace{width:100%;min-width:0;max-width:none;grid-template-columns:minmax(0,var(--truck-track,215fr)) minmax(0,var(--journal-track,555fr)) minmax(0,var(--activity-track,230fr))}
+.workspace.hide-truck{grid-template-columns:minmax(0,var(--journal-track,555fr)) minmax(0,var(--activity-track,230fr))}
+.workspace.hide-activity{grid-template-columns:minmax(0,var(--truck-track,215fr)) minmax(0,var(--journal-track,555fr))}
+.workspace.hide-truck.hide-activity{grid-template-columns:minmax(0,1fr)}
+.header-inner{width:100%;max-width:none}
+.tabs{justify-content:center;flex:1}
+.nav{min-width:0}
+@media(max-width:1130px){.tabs{width:100%}.nav{max-width:none}}
+.truck-dock,.activity-dock{container-type:inline-size;min-width:0}
+.truck-dock{padding-right:7px}
+.activity-dock{padding-left:7px}
+.activity-toggle{display:none!important}
+.resize-handle{display:block;position:absolute;z-index:4;top:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;background:transparent}
+.resize-truck{right:0;left:auto}.resize-activity{left:0;right:auto}
+.resize-handle::after{content:"";position:absolute;left:3px;top:45%;height:42px;width:3px;border-radius:2px;background:#8269439c}
+.resize-handle:hover,.resize-handle:focus-visible{background:#86704740}
+.resizing,.resizing *{cursor:col-resize!important;user-select:none!important}
+.page-head,.map-detail-heading,.section-head,.offer-bottom,.shop-wallet,.wallet-detail{flex-wrap:wrap}
+.page-head>div,.map-detail-name,.section-head>h2,.section-head>h3{min-width:0;overflow-wrap:anywhere}
+#page{min-width:0}
+.discovery-header{padding:10px 8px 2px}
+.discovery-header .toolbar{gap:4px}
+.discovery-header .filter{padding:4px 6px;min-height:28px;font-size:12px}
+.discovery-header .search{min-width:0;min-height:32px;padding:6px;font-size:13px}
+.discovery-header h3{font-size:18px}
+.discovery-header p{font-size:12px}
+.discoveries-grid .panel{min-width:0}
+@container(max-width:620px){
+  .discoveries-grid{gap:6px}
+  .discovery-list{padding:0 5px}
+  .discovery-list[data-list="ghosts"]{column-gap:5px}
+  .discovery-list .check-row{gap:4px}
+  .discovery-list .check-box{width:21px;height:25px;flex-basis:21px;font-size:15px}
+  .discovery-list .check-info b{font-size:12px}
+  .discovery-list .check-info small{font-size:11px}
+  .discovery-header .filter{padding:3px 4px;font-size:11px}
+  .discovery-header h3{font-size:16px}
+  .page-head h1{font-size:29px}
+  .icon-size-control{width:min(170px,50%);grid-template-columns:minmax(0,1fr) 44px;gap:4px}
+  .settings-panel{padding:14px}
+}
+@container(max-width:235px){
+  .truck-dock-head,.activity-dock-head{padding:9px 6px 6px}
+  .truck-dock-head h2,.activity-dock-head h2{font-size:18px;overflow-wrap:anywhere}
+  .truck-summary{padding:0 6px 8px}
+  .truck-resources{grid-template-columns:minmax(0,1fr)}
+  .truck-resource-icon{width:28px;height:28px;flex-basis:28px}
+  .truck-difficulty{flex-wrap:wrap;gap:2px}
+  .truck-equipment-link{font-size:12px;padding:6px;margin:4px 6px 9px;width:calc(100% - 12px)}
+  .activity-status{margin:0 6px 6px}
+  .activity-filters{padding:0 5px 8px;gap:3px}
+  .activity-filters .filter{font-size:11px;min-width:0;white-space:normal;padding:4px}
+  .activity-dock-body{padding:0 6px}
+}
+@media(max-width:740px){
+  .workspace,.workspace.hide-truck,.workspace.hide-activity,.workspace.hide-truck.hide-activity{display:flex;flex-direction:column;align-items:stretch;padding:10px;width:100%}
+  .workspace main{order:0}
+  .truck-dock,.activity-dock{position:relative;top:auto;bottom:auto;width:100%;max-height:none;padding:0;order:1}
+  .truck-body{max-height:480px}
+  .activity-dock{height:min(520px,70dvh);min-height:260px;order:2}
+  .resize-handle{display:none}
+  .truck-vehicle{max-width:350px}
+}
+.popup .workspace{display:block;padding:10px}
+.popup .truck-dock,.popup .activity-dock{padding:0}
+.settings-panel .button-row{margin-top:12px}
+.font-stepper{display:flex;align-items:center;gap:5px;flex:none}
+.font-stepper button{min-width:34px;min-height:34px;padding:4px 7px}
+.font-stepper output{min-width:45px;text-align:center;font-size:13px;font-weight:650}
+.activity-dock-body .activity-row{font-size:var(--activity-font-size,15px)}
+.activity-dock.black-log,.dark-mode .activity-dock.black-log{background:#000;background-image:none;color:#ededed;border-color:#464646;--line:#333}
+.black-log .activity-status{color:#bcbcbc}
+.black-log .activity-dock-head h2{color:#efefef}
+.black-log .activity-filters .filter,.black-log .panel-pop{background:#252525;border-color:#595959;color:#eee}
+.black-log .activity-filters .filter.active{background:#414141;border-color:#a6a6a6;color:#fff}
+.black-log .activity-dock-body{scrollbar-color:#666 #111}
+.black-log .activity-row{color:#ddd;border-color:#303030}
+.black-log .activity-row.success,.black-log .activity-row.item,.black-log .activity-row.received{color:#a4e78d}
+.black-log .activity-row.sent{color:#93cef5}
+.black-log .activity-row.other{color:#d6b3f4}
+.black-log .activity-row.error{color:#ff8b8b}
+.black-log .activity-row.hint{color:#ffc671}
+.black-log .item-progression{color:#e4a2ff}
+.black-log .item-useful{color:#78caff}
+.black-log .item-filler{color:#c4c4c4}
+.black-log .item-trap{color:#ff8383}
+.black-log .item-coin{color:#f9d475}
+.black-log .item-soul{color:#77e4d8}
+.activity-composer{display:flex;gap:5px;align-items:stretch;margin:0;padding:8px;border-top:1px solid var(--line);flex:none}
+.activity-composer input{min-width:0;width:100%;flex:1;border:1px solid #9e8356;border-radius:4px;background:#f2e4cb;font-size:var(--activity-font-size,15px);padding:6px}
+.activity-composer button{min-height:35px;padding:5px 7px;font-size:13px;flex:none}
+.black-log .activity-composer input{background:#141414;border-color:#777;color:#eee}
+.black-log .activity-composer input::placeholder{color:#a7a7a7}
+.black-log .activity-composer button{background:#303030;color:#fff;border-color:#777}
+
+.black-log .activity-row.chat{color:#e8e8e8}

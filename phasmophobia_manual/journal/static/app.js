@@ -11,31 +11,70 @@ let nativePanels=[],nativeBusy=false;
 const panelRole=['journal','truck','activity'].includes(requestedPanel)?requestedPanel:'';
 const panelWindows={};
 const panelNames={journal:'Journal',truck:'Truck inventory',activity:'Activity log'};
-let remainingAnchor=null, remainingFingerprint='',dragging=null,layoutSaving=false,journalFloor=0,widthSaveQueue=Promise.resolve(),widthSaveGeneration=0;
+let remainingAnchor=null, remainingFingerprint='',dragging=null,layoutSaving=false,widthSaveQueue=Promise.resolve(),widthSaveGeneration=0;
 const token=fragment.get('token') || sessionStorage.getItem('journalToken');
 if(fragment.has('token')){sessionStorage.setItem('journalToken',token);history.replaceState(null,'',location.pathname+(location.search||''));}
 let state=null, previous='', page='connection', selectedMap='', filters={maps:'all',ghosts:'all',cursed:'all'}, searches={ghosts:'',cursed:''}, busy=false, toastTimer, options=null, documentYaml=null, yamlText='', pollRunning=false;
 const titles={journal:'Journal',shop:'Shop',yaml:'YAML Editor',settings:'Settings',connection:'Connection'};
-const DEFAULT_PREFERENCES={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330,journal_width:0,truck_icon_size:40};
+const DEFAULT_PREFERENCES={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_share:215,journal_share:555,activity_share:230,truck_icon_size:72,activity_black:false,activity_font_size:15};
+let chatSending=false;
 let preferences={...DEFAULT_PREFERENCES},settingsSaving=false,truckFingerprint='',iconSizing=false;
 function isDetached(role){return desktopMode?nativePanels.includes(role):!!panelWindows[role]&&!panelWindows[role].closed;}
-function resizeLayout(){
-  const workspace=$('#workspace'),width=workspace.clientWidth||window.innerWidth||1600;
-  let truck=preferences.truck_width,activity=preferences.activity_width;
-  const showTruck=!workspace.classList.contains('hide-truck'),showActivity=!workspace.classList.contains('hide-activity');
-  const floor=Math.max(preferences.journal_width||0,journalFloor);
-  const max=Math.max(440,width-440),sum=(showTruck?truck:0)+(showActivity?activity:0);
-  if(sum>max&&!floor){
-    if(showTruck&&showActivity){const excess=sum-max;truck=Math.max(220,Math.round(truck-excess/2));activity=Math.max(220,max-truck);}
-    else if(showTruck)truck=Math.min(truck,max);else activity=Math.min(activity,max);
+// A single viewport-sized grid. Shares are saved independently of screen size.
+const LAYOUT_DEFAULTS={truck_share:215,journal_share:555,activity_share:230};
+const MIN_PANEL_WIDTH={truck:150,journal:340,activity:155};
+let panelGeometry=null;
+function computeGeometry(total,roles,prefs){
+  const minima={},widths={};
+  const minimum=roles.reduce((n,r)=>n+MIN_PANEL_WIDTH[r],0);
+  const scale=Math.min(1,total/minimum);
+  roles.forEach(r=>minima[r]=MIN_PANEL_WIDTH[r]*scale);
+  let remaining=total,active=[...roles];
+  while(active.length){
+    const weight=active.reduce((n,r)=>n+prefs[r+'_share'],0);
+    const fixed=active.filter(r=>remaining*prefs[r+'_share']/weight<minima[r]-0.0001);
+    if(!fixed.length){active.forEach(r=>widths[r]=remaining*prefs[r+'_share']/weight);break;}
+    fixed.forEach(r=>{widths[r]=minima[r];remaining-=widths[r];});
+    active=active.filter(r=>!fixed.includes(r));
   }
-  workspace.style.setProperty('--truck-width',truck+'px');workspace.style.setProperty('--activity-width',activity+'px');
-  workspace.style.setProperty('--journal-floor',floor+'px');
-  workspace.style.setProperty('--journal-track',preferences.journal_width?floor+'px':'minmax(var(--journal-floor,0px),1fr)');
+  return {roles,widths,minima,total};
+}
+function resizeLayout(){
+  const workspace=$('#workspace');
+  const roles=[];
+  if(!workspace.classList.contains('hide-truck'))roles.push('truck');
+  roles.push('journal');
+  if(!workspace.classList.contains('hide-activity'))roles.push('activity');
+  const style=typeof getComputedStyle==='function'?getComputedStyle(workspace):{paddingLeft:'20px',paddingRight:'20px',columnGap:'16px'};
+  const width=workspace.clientWidth||window.innerWidth||1600;
+  const total=Math.max(1,width-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0)-(parseFloat(style.columnGap)||0)*(roles.length-1));
+  panelGeometry=computeGeometry(total,roles,preferences);
+  // Fractional tracks consume precisely the available width, including rounding.
+  roles.forEach(r=>workspace.style.setProperty('--'+r+'-track',Math.max(.001,panelGeometry.widths[r])+'fr'));
   workspace.style.setProperty('--truck-icon-size',preferences.truck_icon_size+'px');
-  workspace.style.setProperty('--workspace-floor',floor?Math.ceil(floor+(showTruck?truck:0)+(showActivity?activity:0)+80)+'px':'0px');
-  document.querySelectorAll('[data-resize]').forEach(el=>el.setAttribute('aria-valuenow',String(el.dataset.resize==='truck'?truck:el.dataset.resize==='activity'?activity:(floor||$('#main-content').getBoundingClientRect().width))));
+  document.querySelectorAll('[data-resize]').forEach(el=>el.setAttribute('aria-valuenow',String(Math.round(panelGeometry.widths[el.dataset.resize]||0))));
   positionRemaining();
+}
+function adjustedShares(geometry,prefs,side,delta){
+  const {roles,widths,minima,total}=geometry;
+  const left=side==='truck'?'truck':'journal',right=side==='truck'?'journal':'activity';
+  if(!roles.includes(left)||!roles.includes(right))return {};
+  const change=Math.max(minima[left]-widths[left],Math.min(widths[right]-minima[right],delta));
+  if(Math.abs(change)<.01)return {};
+  const next={...widths,[left]:widths[left]+change,[right]:widths[right]-change};
+  // Preserve hidden panel shares; visible shares sum to their original total.
+  const pool=roles.reduce((n,r)=>n+prefs[r+'_share'],0),result={};
+  let used=0;
+  roles.forEach((r,i)=>{
+    const share=i===roles.length-1?pool-used:Math.max(1,Math.min(pool-used-(roles.length-i-1),Math.round(next[r]/total*pool)));
+    result[r+'_share']=share;used+=share;
+  });
+  return result;
+}
+function resizeDivider(side,delta,geometry=panelGeometry,original=preferences){
+  const next=adjustedShares(geometry,original,side,delta);
+  if(!Object.keys(next).length)return false;
+  Object.assign(preferences,next);resizeLayout();return true;
 }
 function applyPreferences(){
   const truckVisible=panelRole==='truck'||(!panelRole&&preferences.show_truck_inventory&&!isDetached('truck'));
@@ -45,6 +84,8 @@ function applyPreferences(){
   $('#truck-inventory').hidden=!truckVisible;
   $('#activity-dock').hidden=!activityVisible;
   document.body.classList.toggle('dark-mode',preferences.dark_mode);
+  $('#activity-dock').classList.toggle('black-log',preferences.activity_black);
+  $('#activity-dock').style.setProperty('--activity-font-size',preferences.activity_font_size+'px');
   if(remainingAnchor?.closest?.('[hidden]'))closeRemaining();
   resizeLayout();renderTruck();renderRemaining();
 }
@@ -105,10 +146,9 @@ function setupPanel(){
   $('#main-content').hidden=panelRole!=='journal';
   document.title=panelNames[panelRole]+' · Phasmopelago Journal';
 }
-function resizeSide(side,value){preferences[side+'_width']=Math.max(side==='journal'?440:220,Math.min(side==='journal'?1800:650,Math.round(value)));if(side==='journal')journalFloor=preferences.journal_width;resizeLayout();}
-async function persistWidth(side){
+async function persistWidth(){
   layoutSaving=true;
-  const generation=++widthSaveGeneration,data={[side+'_width']:preferences[side+'_width']};
+  const generation=++widthSaveGeneration,data=Object.fromEntries(Object.keys(LAYOUT_DEFAULTS).map(k=>[k,preferences[k]]));
   const task=widthSaveQueue.then(()=>api('preferences',data));
   widthSaveQueue=task.catch(()=>{});
   try{await task;}
@@ -196,8 +236,13 @@ function mapTile(m){
   const rows=mapRows(m.name),n=count(rows),availableN=available(rows);
   return '<button class="map-tile '+(!m.unlocked?'locked ':availableN?'available ':'')+(selectedMap===m.name&&page==='journal'?'selected':'')+'" data-map="'+attr(m.name)+'" aria-pressed="'+(selectedMap===m.name)+'">'+mapThumbnail(m.name)+'<span class="map-meta"><b>'+esc(m.name)+'</b><small>'+(!m.unlocked?'Map locked':availableN+' available')+'</small>'+meter(n,rows.length)+'</span><span class="map-count">'+n+'/'+rows.length+'</span></button>';
 }
+function updateChatControls(){
+  const disabled=!state?.ready||state.mode!=='live'||chatSending;
+  $('#activity-message').disabled=disabled;$('#activity-send').disabled=disabled;
+}
 function renderActivity(){
   if(!state)return;
+  updateChatControls();
   const status=state.mode==='demo'?'Simulated room':state.ready?'Live room':state.status;
   $('#activity-status').textContent=status;
   document.querySelectorAll('[data-activity]').forEach(b=>{
@@ -384,6 +429,7 @@ const PREFERENCE_ROWS={
   show_activity_log:['Show activity log','Keep the live activity panel visible in the right margin.'],
   show_truck_inventory:['Show truck inventory','Keep your coins, Souls, unlocked difficulty and equipment visible in the left margin.'],
   hide_starter_equipment:['Hide starter equipment','Hide non-randomized starter equipment in the truck. Randomized equipment you unlock stays visible.'],
+  activity_black:['Black activity log','Use a black console-style background with bright event colors.'],
   dark_mode:['Dark mode','Darken the parchment while keeping the original textures and artwork.']
 };
 function preferenceRow(key){
@@ -393,13 +439,15 @@ function preferenceRow(key){
 function settingsPage(){
   return pageHead('Settings','Local preferences — these do not change your seed.')+
     '<section class="panel settings-panel"><h2>Confirmations</h2>'+preferenceRow('confirm_checks')+preferenceRow('confirm_shop_purchases')+'</section>'+
-    '<section class="panel settings-panel"><h2>Layout</h2>'+preferenceRow('show_truck_inventory')+preferenceRow('hide_starter_equipment')+preferenceRow('show_activity_log')+preferenceRow('dark_mode')+'<label class="preference-row"><span><b>Truck equipment image size</b><small>Adjust the equipment icons in the truck inventory.</small></span><span class="icon-size-control"><input type="range" id="truck-icon-size" min="24" max="80" step="4" value="'+preferences.truck_icon_size+'" aria-label="Truck equipment image size"><output id="truck-icon-size-value">'+preferences.truck_icon_size+' px</output></span></label></section>'+
+    '<section class="panel settings-panel"><h2>Layout</h2>'+preferenceRow('show_truck_inventory')+preferenceRow('hide_starter_equipment')+preferenceRow('show_activity_log')+preferenceRow('dark_mode')+'<label class="preference-row"><span><b>Truck equipment image size</b><small>Adjust the equipment icons in the truck inventory.</small></span><span class="icon-size-control"><input type="range" id="truck-icon-size" min="24" max="80" step="4" value="'+preferences.truck_icon_size+'" aria-label="Truck equipment image size"><output id="truck-icon-size-value">'+preferences.truck_icon_size+' px</output></span></label><div class="button-row">'+button('Reset Layout','reset-layout','secondary',settingsSaving?'disabled':'')+'</div></section>'+
+    '<section class="panel settings-panel"><h2>Activity log</h2>'+preferenceRow('activity_black')+'<div class="preference-row"><span><b>Log text size</b><small>Change only the activity log text.</small></span><span class="font-stepper">'+button('−','log-font-down','secondary','aria-label="Decrease log text size" '+(settingsSaving||preferences.activity_font_size<=12?'disabled':''))+'<output>'+preferences.activity_font_size+' px</output>'+button('+','log-font-up','secondary','aria-label="Increase log text size" '+(settingsSaving||preferences.activity_font_size>=24?'disabled':''))+'</span></div></section>'+
     '<div class="button-row settings-footer">'+button('Restore defaults','reset-preferences','subtle')+'<span class="note" role="status" id="settings-status">'+(settingsSaving?'Saving…':'Preferences are saved on this computer.')+'</span></div>';
 }
 async function savePreferences(data){
   if(settingsSaving)return;
   settingsSaving=true;if(page==='settings')render();
   try{
+    await widthSaveQueue;
     const response=await api('preferences',data);
     preferences={...DEFAULT_PREFERENCES,...response.preferences};
     if(!panelRole){if(!preferences.show_truck_inventory&&isDetached('truck'))dockPanel('truck');if(!preferences.show_activity_log&&isDetached('activity'))dockPanel('activity');}
@@ -509,6 +557,15 @@ document.addEventListener('change',e=>{
  }
 });
 document.addEventListener('submit',async e=>{
+ if(e.target.id==='activity-composer'){
+   e.preventDefault();const input=$('#activity-message'),text=input.value.trim();
+   if(!text||chatSending||!state?.ready||state.mode!=='live')return;
+   chatSending=true;updateChatControls();
+   try{await api('chat',{text});input.value='';await refresh(true);}
+   catch(err){toast(err.message,true);}
+   finally{chatSending=false;updateChatControls();if(!input.disabled)input.focus();}
+   return;
+ }
  if(e.target.id!=='connect-form')return;e.preventDefault();
  const f=new FormData(e.target);try{await api('connect',{room:f.get('room'),name:f.get('slot'),password:f.get('password')});$('#password').value='';await refresh();toast('Connecting to room…');}catch(err){toast(err.message,true);}
 });
@@ -535,7 +592,9 @@ document.addEventListener('click',async e=>{
    const expanded=dock.classList.toggle('expanded');
    b.setAttribute('aria-expanded',String(expanded));b.textContent=expanded?'Collapse':'Expand';return;
  }
- if(action==='reset-preferences'){journalFloor=0;await savePreferences(DEFAULT_PREFERENCES);return;}
+ if(action==='log-font-up'||action==='log-font-down'){await savePreferences({activity_font_size:Math.max(12,Math.min(24,preferences.activity_font_size+(action==='log-font-up'?1:-1)))});return;}
+ if(action==='reset-layout'){await savePreferences(LAYOUT_DEFAULTS);return;}
+ if(action==='reset-preferences'){await savePreferences(DEFAULT_PREFERENCES);return;}
  if(!action&&!b.dataset.check&&!b.dataset.buy&&!b.dataset.hint)return;
  if(busy)return;busy=true;
  try{
@@ -551,32 +610,34 @@ document.addEventListener('click',async e=>{
  }catch(err){toast(err.message,true);}finally{busy=false;}
 });
 document.addEventListener('pointerdown',e=>{
-  const handle=e.target.closest('[data-resize]');if(!handle||panelRole||e.button!==0)return;
-  e.preventDefault();const side=handle.dataset.resize;
-  const dock=$(side==='truck'?'#truck-inventory':side==='activity'?'#activity-dock':'#main-content');
-  if(side!=='journal')journalFloor=Math.max(journalFloor,Math.floor($('#main-content').getBoundingClientRect().width));
-  dragging={side,start:e.screenX??e.clientX,width:dock.getBoundingClientRect().width,original:preferences[side+'_width'],changed:false};
+  const handle=e.target.closest('[data-resize]');if(!handle||panelRole||e.button!==0||settingsSaving)return;
+  e.preventDefault();
+  dragging={side:handle.dataset.resize,start:e.clientX,geometry:panelGeometry,original:{...preferences},changed:false};
   handle.setPointerCapture?.(e.pointerId);document.body.classList.toggle('resizing',true);
 });
-document.addEventListener('pointermove',e=>{if(!dragging)return;const travel=(e.screenX??e.clientX)-dragging.start;if(!travel&&!dragging.changed)return;dragging.changed=true;resizeSide(dragging.side,dragging.width+(dragging.side==='truck'?-1:1)*travel);});
+document.addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  const {side,start,geometry,original}=dragging;
+  if(!dragging.changed&&e.clientX===start)return;
+  // Recompute from the starting geometry, so returning to the origin restores it.
+  Object.assign(preferences,Object.fromEntries(Object.keys(LAYOUT_DEFAULTS).map(k=>[k,original[k]])));
+  dragging.changed=resizeDivider(side,e.clientX-start,geometry,original)||dragging.changed;
+  if(dragging.changed)resizeLayout();
+});
 async function finishResize(){
-  if(!dragging)return;const {side,width,changed}=dragging;dragging=null;document.body.classList.toggle('resizing',false);
-  if(!changed)return;
-  await persistWidth(side);
-  const delta=Math.round(preferences[side+'_width']-width);
-  if(desktopMode&&delta){try{await desktopApi().resize_dock(side,Math.max(-1360,Math.min(1360,delta)));}catch(e){toast(e.message,true);}}
+  if(!dragging)return;const {changed}=dragging;dragging=null;document.body.classList.toggle('resizing',false);
+  if(changed)await persistWidth();
 }
 document.addEventListener('pointerup',finishResize);
 document.addEventListener('pointercancel',finishResize);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeRemaining();return;}
-  const side=e.target.dataset?.resize;if(!side||!['ArrowLeft','ArrowRight'].includes(e.key))return;
-  e.preventDefault();if(side!=='journal')journalFloor=Math.max(journalFloor,Math.floor($('#main-content').getBoundingClientRect().width));
-  const old=preferences[side+'_width']||(side==='journal'?Math.round($('#main-content').getBoundingClientRect().width):0);resizeSide(side,old+(e.key==='ArrowRight'?20:-20)*(side==='truck'?-1:1));persistWidth(side);
-  const delta=preferences[side+'_width']-old;
-  if(desktopMode&&delta){try{desktopApi().resize_dock(side,delta).catch(e=>toast(e.message,true));}catch(e){toast(e.message,true);}}
+  const side=e.target.dataset?.resize;if(!side||panelRole||settingsSaving||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();
+  if(resizeDivider(side,e.key==='ArrowRight'?20:-20))persistWidth();
 });
-window.addEventListener?.('resize',resizeLayout);
+window.addEventListener?.('resize',()=>{if(dragging)finishResize();resizeLayout();});
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>resizeLayout()).observe($('#workspace'));
 window.addEventListener?.('scroll',positionRemaining,true);
 async function boot(){setupPanel();await loadPreferences();await refresh(true);if(desktopMode){window.addEventListener?.('pywebviewready',checkWindows);checkWindows();}setInterval(()=>{checkWindows();refresh();},1200);}
 boot();

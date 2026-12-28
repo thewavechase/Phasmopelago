@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phasmopelago Journal · 2.0 Alpha 11</title>
+<title>Phasmopelago Journal · 2.0 Alpha 12</title>
 <link rel="icon" type="image/webp" href="/art/phasmopelago.webp">
 <link rel="stylesheet" href="/style.css">
 <script defer src="/app.js"></script>
@@ -37,7 +37,7 @@
   <button class="secondary truck-equipment-link" data-action="remaining" aria-expanded="false" aria-controls="remaining-panel">Remaining Equipment</button>
 <div class="resize-handle resize-truck" data-resize="truck" role="separator" tabindex="0" aria-label="Resize truck and journal" aria-orientation="vertical"></div>
 </aside>
-<main id="main-content" tabindex="-1"><div id="page"><div class="empty">Opening your journal…</div></div><div class="resize-handle resize-journal" data-resize="journal" role="separator" tabindex="0" aria-label="Resize journal width" aria-orientation="vertical"></div></main>
+<main id="main-content" tabindex="-1"><div id="page"><div class="empty">Opening your journal…</div></div></main>
 <aside class="activity-dock" id="activity-dock" aria-label="Persistent activity log">
   <div class="activity-dock-head">
     <h2>Activity log</h2><button class="panel-pop" title="Pop out activity log" aria-label="Pop out activity log" data-action="pop:activity">↗</button><button id="activity-toggle" data-action="toggle-activity" class="subtle activity-toggle" aria-expanded="false" aria-controls="activity-body">Expand</button>
@@ -45,10 +45,11 @@
   <div id="activity-status" class="activity-status">Waiting for connection</div>
   <div class="activity-filters" aria-label="Activity filter"><button class="filter active" data-activity="all" aria-pressed="true">All Players</button><button class="filter" data-activity="mine" aria-pressed="false">My Activity</button></div>
   <div id="activity-body" class="activity-dock-body" tabindex="0" role="log" aria-label="Recent Archipelago activity" aria-live="polite"><div class="activity-row">No activity yet.</div></div>
+<form id="activity-composer" class="activity-composer"><input id="activity-message" type="text" maxlength="500" aria-label="Archipelago chat or command" placeholder="Chat or !command" autocomplete="off" disabled><button id="activity-send" class="secondary" type="submit" disabled>Send</button></form>
 <div class="resize-handle resize-activity" data-resize="activity" role="separator" tabindex="0" aria-label="Resize activity log and journal" aria-orientation="vertical"></div>
 </aside>
 </div>
-<footer class="footer"><span>Phasmopelago · Phasmophobia Archipelago</span><span>2.0 Alpha 11</span></footer>
+<footer class="footer"><span>Phasmopelago · Phasmophobia Archipelago</span><span>2.0 Alpha 12</span></footer>
 </div>
 <aside id="remaining-panel" class="remaining-panel" aria-label="Remaining equipment and difficulties" hidden><div class="remaining-head"><h2>Remaining Equipment</h2><button class="panel-pop" data-action="close-remaining" aria-label="Close remaining equipment">×</button></div><div id="remaining-content"></div></aside>
 <dialog id="confirmation" class="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-message">

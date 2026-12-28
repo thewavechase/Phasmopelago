@@ -345,13 +345,14 @@ class Journal(PhasmoSessionMixin):
                             entry = self.room_activity.hint(packet,self.slot)
                             if entry:
                                 self.activity.appendleft(entry)
-                        elif cmd == 'PrintJSON' and self.server and packet.get('type') in ('CommandResult','ServerChat',None):
+                        elif cmd == 'PrintJSON' and self.server and packet.get('type') in ('CommandResult','ServerChat','Chat',None):
                             # !hint cost/failure messages are delivered as command results.
                             parts = packet.get('data',[])
                             if isinstance(parts,list):
-                                msg = ''.join(str(p.get('text','')) for p in parts if isinstance(p,dict))
+                                msg = self.chat_text(parts)
                                 if msg:
-                                    self.log(msg,'hint' if packet.get('type')=='CommandResult' else 'info')
+                                    kind=packet.get('type')
+                                    self.log(msg,'hint' if kind=='CommandResult' else 'chat' if kind=='Chat' else 'info',kind!='Chat' or packet.get('slot')==self.slot)
                         elif cmd == 'PrintJSON' and self.server and packet.get('type') in ('Join','Part','Release','Collect'):
                             parts = packet.get('data',[])
                             if isinstance(parts,list):
@@ -385,6 +386,26 @@ class Journal(PhasmoSessionMixin):
         if slot.get('progressive_difficulty') and counts[PROGRESSIVE_DIFFICULTY]<DIFFICULTY_UNLOCKS:
             names.add(PROGRESSIVE_DIFFICULTY)
         return names
+
+    def chat_text(self, parts):
+        # PrintJSON encodes player references as numeric IDs, not names.
+        out=[]
+        for part in parts:
+            if not isinstance(part,dict):
+                continue
+            value=str(part.get('text',''))
+            if part.get('type') in ('player_id','player') and value.isdecimal():
+                value=self.room_activity.player_name(int(value),self.slot,self.name)
+            out.append(value)
+        return ''.join(out)
+
+    async def say(self, text):
+        if self.mode!='live' or not self.server or not self.phasmo_ready:
+            raise ValueError('Connect to a live room before sending chats or commands.')
+        if not isinstance(text,str) or not text.strip() or len(text)>500 or any(ord(c)<32 or ord(c)==127 for c in text):
+            raise ValueError('Enter a single message or command of up to 500 characters.')
+        # Commands are ordinary Say messages; the host handles permission and cost.
+        await self.send({'cmd':'Say','text':text.strip()})
 
     async def request_hint(self, name):
         if not self.server or not self.phasmo_ready:

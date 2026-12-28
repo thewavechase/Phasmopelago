@@ -20,12 +20,12 @@ assert(css.includes('url("/art/maps.webp")'));
 assert(css.includes('.map-tile.locked{background:#e0b6a7'));
 const elements=new Map(),listeners={};
 function element(id,attrs={}){
- if(!elements.has(id))elements.set(id,{id,dataset:{},className:'',innerHTML:'',textContent:'',title:'',scrollTop:0,scrollHeight:300,clientHeight:150,clientWidth:1600,style:{setProperty(){}} ,getBoundingClientRect(){return {left:20,right:310,top:490,width:310};},closest(){return null;},
+ if(!elements.has(id))elements.set(id,{id,dataset:{},className:'',innerHTML:'',textContent:'',title:'',scrollTop:0,scrollHeight:300,clientHeight:150,clientWidth:1600,style:{setProperty(){}} ,getBoundingClientRect(){return {left:20,right:310,top:490,width:310};},closest(){return null;},focus(){},
    classList:{classes:new Set(),toggle(c,force){const enabled=force===undefined?!this.classes.has(c):force;enabled?this.classes.add(c):this.classes.delete(c);return enabled;},contains(c){return this.classes.has(c);}},setAttribute(){},removeAttribute(){},addEventListener(){},...attrs});
  return elements.get(id);
 }
 const page=element('#page'), nav=['journal','shop','yaml','settings'].map(p=>element('nav-'+p,{dataset:{page:p}}));
-for(const id of ['#wallet','#connection-status','#connection-label','#shop-badge','#toast','#connection-message','#yaml-file','#yaml-output','#yaml-validation','#activity-status','#activity-body','#activity-dock','#activity-toggle','#workspace','#truck-inventory','#truck-summary','#truck-cargo','#truck-hint-summary','#confirmation','#confirm-title','#confirm-message','#confirm-accept','#truck-toggle','#remaining-panel','#remaining-content','#detached-controls','#popup-heading','#popup-title','#main-content'])element(id);
+for(const id of ['#wallet','#connection-status','#connection-label','#shop-badge','#toast','#connection-message','#yaml-file','#yaml-output','#yaml-validation','#activity-status','#activity-body','#activity-dock','#activity-toggle','#activity-message','#activity-send','#workspace','#truck-inventory','#truck-summary','#truck-cargo','#truck-hint-summary','#confirmation','#confirm-title','#confirm-message','#confirm-accept','#truck-toggle','#remaining-panel','#remaining-content','#detached-controls','#popup-heading','#popup-title','#main-content'])element(id);
 const activityButtons=['all','mine'].map(k=>element('activity-'+k,{dataset:{activity:k}}));
 const ghostList=element('ghostList',{dataset:{list:'ghosts'}}),cursedList=element('cursedList',{dataset:{list:'cursed'}});
 const document={
@@ -35,7 +35,7 @@ const document={
 };
 const stateFixture=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 let response=stateFixture.offline, requests=[], confirmations=[], confirmResult=true;
-let prefs={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330,journal_width:0,truck_icon_size:40};
+let prefs={confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_share:215,journal_share:555,activity_share:230,truck_icon_size:72,activity_black:false,activity_font_size:15};
 const dialog=element('#confirmation');
 dialog.addEventListener=(type,fn)=>{if(type==='close')dialog.onClose=fn;};
 dialog.showModal=()=>{confirmations.push(element('#confirm-message').textContent);dialog.returnValue=confirmResult?'ok':'cancel';dialog.onClose();};
@@ -114,7 +114,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  await run("savePreferences(DEFAULT_PREFERENCES)");
  assert.equal(element('#truck-inventory').hidden,false);
  assert.equal(element('#activity-dock').hidden,false);
- assert.deepEqual(prefs,{confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_width:310,activity_width:330,journal_width:0,truck_icon_size:40});
+ assert.deepEqual(prefs,{confirm_checks:true,confirm_shop_purchases:true,show_activity_log:true,show_truck_inventory:true,hide_starter_equipment:false,dark_mode:false,truck_share:215,journal_share:555,activity_share:230,truck_icon_size:72,activity_black:false,activity_font_size:15});
  confirmResult=true;
  run("setPage('journal')");
  assert.equal(run('equipmentArt.length'),24);
@@ -128,11 +128,36 @@ const tick=()=>new Promise(r=>setImmediate(r));
  for(const name of ['Thermometer','Motion Sensor','D.O.T.S. Projector','Spirit Box','Igniter'])assert.match(run('art('+JSON.stringify(name)+')'),/alpha6-art/);
  await run('savePreferences({dark_mode:true})');assert(document.body.classList.contains('dark-mode'));
  await run('savePreferences({dark_mode:false})');assert(!document.body.classList.contains('dark-mode'));
- run('resizeSide("journal",980)');assert.equal(run('preferences.journal_width'),980);
- run('resizeSide("journal",300)');assert.equal(run('preferences.journal_width'),440);
- await run('savePreferences({journal_width:0,truck_icon_size:64})');assert.equal(run('preferences.truck_icon_size'),64);
- run('resizeSide("truck",700)');assert.equal(run('preferences.truck_width'),650);
- run('resizeSide("truck",310)');
+ assert.equal(run('preferences.truck_icon_size'),72);
+ // At every viewport, visible tracks consume exactly the available space.
+ for(const total of [400,650,760,1000,1560,2500,4000]){
+   for(const roles of [['truck','journal','activity'],['truck','journal'],['journal','activity'],['journal']]){
+     const g=run('computeGeometry('+total+','+JSON.stringify(roles)+',DEFAULT_PREFERENCES)');
+     assert(Math.abs(Object.values(g.widths).reduce((a,b)=>a+b,0)-total)<.01);
+     for(const r of roles)assert(g.widths[r]>=g.minima[r]-.01);
+   }
+ }
+ const oldTruck=run('panelGeometry.widths.truck'),oldJournal=run('panelGeometry.widths.journal'),oldActivity=run('panelGeometry.widths.activity');
+ assert(run('resizeDivider("truck",60)'));
+ assert(Math.abs(run('panelGeometry.widths.truck')-oldTruck-60)<3);
+ assert(Math.abs(run('panelGeometry.widths.journal')-oldJournal+60)<3);
+ assert(Math.abs(run('panelGeometry.widths.activity')-oldActivity)<3);
+ await run('persistWidth()');
+ assert.equal(prefs.truck_share+prefs.journal_share+prefs.activity_share,1000);
+ await run('savePreferences({truck_icon_size:64,activity_black:true,activity_font_size:19,dark_mode:true})');
+ assert(element('#activity-dock').classList.contains('black-log'));
+ run("setPage('settings')");
+ assert.match(page.innerHTML,/Reset Layout/);assert.match(page.innerHTML,/Black activity log/);
+ assert.match(page.innerHTML,/19 px/);
+ await run('savePreferences(LAYOUT_DEFAULTS)');
+ assert.equal(prefs.truck_share,215);assert.equal(prefs.journal_share,555);assert.equal(prefs.activity_share,230);
+ assert.equal(prefs.truck_icon_size,64);assert.equal(prefs.activity_font_size,19);assert.equal(prefs.activity_black,true);assert.equal(prefs.dark_mode,true);
+ assert.equal(element('#activity-message').disabled,false);
+ element('#activity-message').value='!players';
+ await listeners.submit({target:{id:'activity-composer'},preventDefault(){}});
+ assert(requests.includes('/api/chat'));assert.equal(element('#activity-message').value,'');
+ await run('savePreferences(DEFAULT_PREFERENCES)');
+ run("setPage('journal')");
  run('openPanel("truck")');assert(run('isDetached("truck")'));assert(element('#truck-inventory').hidden);
  assert.match(element('#detached-controls').innerHTML,/Dock back/);
  run('dockPanel("truck")');assert(!run('isDetached("truck")'));assert(!element('#truck-inventory').hidden);

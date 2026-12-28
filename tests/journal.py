@@ -123,10 +123,10 @@ async def main():
         except urllib.error.HTTPError as e:assert e.code==404
         else:raise AssertionError('Unlisted asset allowed')
         assert json.loads(await asyncio.to_thread(request,'api/preferences'))['preferences']==P.DEFAULTS
-        saved={**P.DEFAULTS,'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_width':410,'activity_width':370,'journal_width':920,'truck_icon_size':56}
-        assert json.loads(await asyncio.to_thread(request,'api/preferences',{'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_width':410,'activity_width':370,'journal_width':920,'truck_icon_size':56}))['preferences']==saved
+        saved={**P.DEFAULTS,'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_share':250,'activity_share':240,'journal_share':510,'truck_icon_size':56,'activity_black':True,'activity_font_size':20}
+        assert json.loads(await asyncio.to_thread(request,'api/preferences',{'confirm_checks':False,'show_truck_inventory':False,'hide_starter_equipment':True,'dark_mode':True,'truck_share':250,'activity_share':240,'journal_share':510,'truck_icon_size':56,'activity_black':True,'activity_font_size':20}))['preferences']==saved
         assert P.Preferences(prefs_path).get()==saved
-        for payload in ({'journal_width':5000},{'truck_icon_size':12},{'confirm_shop_purchases':'false'},{'unknown':False},{},{'truck_width':-1},{'activity_width':True},{'truck_width':999999}):
+        for payload in ({'activity_font_size':25},{'activity_font_size':True},{'activity_black':'true'},{'journal_share':5000},{'truck_icon_size':12},{'confirm_shop_purchases':'false'},{'unknown':False},{},{'truck_share':-1},{'activity_share':True},{'truck_share':999999}):
             try: await asyncio.to_thread(request,'api/preferences',payload)
             except urllib.error.HTTPError as e: assert e.code==400
             else: raise AssertionError('Invalid preference accepted')
@@ -219,6 +219,13 @@ async def main():
                         await send({'cmd':'RoomUpdate','checked_locations':sorted(checked)},
                                    {'cmd':'PrintJSON','type':'Release','slot':1,'data':[{'text':'Released remaining locations.'}]})
                         continue
+                    if p['text']=='hello from Journal':
+                        await send({'cmd':'PrintJSON','type':'Chat','slot':1,'data':[{'type':'player_id','text':'1'},{'text':': hello from Journal'}]},
+                                   {'cmd':'PrintJSON','type':'Chat','slot':2,'data':[{'type':'player_id','text':'2'},{'text':': hello back'}]})
+                        continue
+                    if p['text']=='!players':
+                        await send({'cmd':'PrintJSON','type':'CommandResult','data':[{'text':'Room player list'}]})
+                        continue
                     assert p['text'].startswith('!hint ')
                     item=p['text'][6:]
                     await send({'cmd':'PrintJSON','type':'Hint','receiving':1,
@@ -250,6 +257,26 @@ async def main():
         assert not journal.phasmo_buy(fallback['id'])
         assert sum(fallback['id'] in p.get('locations',[]) for p in packets if p['cmd']=='LocationChecks')==1
         assert journal.snapshot()['hint']['cost']==10 and journal.snapshot()['hint']['points']==20
+        # The chat endpoint uses the live room's standard Say protocol.
+        with tempfile.TemporaryDirectory() as chat_dir:
+            chat_server,chat_url=S.start_http(journal,asyncio.get_running_loop(),preferences_path=Path(chat_dir)/'settings.json')
+            chat_token=parse_qs(urlsplit(chat_url).fragment)['token'][0]
+            def chat_request(message,authorized=True):
+                req=urllib.request.Request(chat_url.split('#')[0]+'api/chat',data=json.dumps({'text':message}).encode(),
+                    headers={'Content-Type':'application/json','X-Journal-Token':chat_token if authorized else 'bad'})
+                return json.loads(urllib.request.urlopen(req,timeout=5).read())
+            try:
+                assert (await asyncio.to_thread(chat_request,'hello from Journal'))['ok']
+                assert (await asyncio.to_thread(chat_request,'!players'))['ok']
+                for invalid,auth,code in [('',True,400),('a'*501,True,400),('line\nbreak',True,400),(42,True,400),('not authorized',False,403)]:
+                    try:await asyncio.to_thread(chat_request,invalid,auth)
+                    except urllib.error.HTTPError as e:assert e.code==code
+                    else:raise AssertionError('Invalid chat accepted')
+                await until(lambda:any(e['text']=='Room player list' for e in journal.snapshot()['activity']))
+                assert any(e['text']=='PhasmoPlayer: hello from Journal' and e['mine'] for e in journal.snapshot()['activity'])
+                assert any(e['text']=='PEAK Alias: hello back' and not e['mine'] for e in journal.snapshot()['activity'])
+            finally:
+                await asyncio.to_thread(chat_server.shutdown);chat_server.server_close()
         locked_hint=next(n for n in journal.hintable() if n.startswith(K.GEAR_PREFIX))
         before=journal.phasmo_counts().copy()
         await journal.request_hint(locked_hint)

@@ -1,6 +1,6 @@
-# Phasmopelago Journal — 2.0 alpha 11 (development)
+# Phasmopelago Journal — 2.0 alpha 12 (development)
 
-A standalone companion for Phasmophobia (Manual) Archipelago. Alpha 11 includes a revised APWorld for new seeds; the Journal remains compatible with existing v1.9 rooms. The stable release remains unchanged until explicitly published.
+A standalone companion for Phasmophobia (Manual) Archipelago. Alpha 12 uses the Alpha 11 APWorld, which includes a revised APWorld for new seeds; the Journal remains compatible with existing v1.9 rooms. The stable release remains unchanged until explicitly published.
 
 ## Quick start (Windows)
 
@@ -9,6 +9,14 @@ A standalone companion for Phasmophobia (Manual) Archipelago. Alpha 11 includes 
 3. Once connected and synchronized, the Journal opens automatically. Use the connection indicator to disconnect or reconnect.
 
 For source-based browser use only, install requirements-journal.txt with Python and run launch_journal.py (or Start_Journal.bat on Windows). This runs an authenticated loopback-only server. The printed local URL is private. No hosting account is needed.
+
+## Alpha 12 — responsive layout and activity console
+
+- Both inner dividers redistribute docked panel width without moving or resizing the native window. All visible panels fill the window; the navigation stays visible. Very narrow browser windows stack the panels rather than overflowing.
+- Reset Layout in Settings restores only panel proportions; other preferences and saved YAML are retained. Truck icon default is 72 px.
+- Ghost Discoveries and Cursed Objects are adjacent, with two compact ghost columns and no nested checklist scroll.
+- Optional black activity console, independently adjustable log text size, and a live-room chat/command input. All use the existing authenticated room session; commands remain server-authorized.
+- No APWorld replacement or seed regeneration is needed for this client-only update.
 
 ## Alpha 11 — layout, options and shop cleanup (in development)
 

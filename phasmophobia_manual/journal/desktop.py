@@ -15,7 +15,7 @@ from .session import Journal
 from .yaml_editor import load_yaml, dump_yaml
 
 TITLE = 'Phasmopelago Journal'
-VERSION = '2.0.0-alpha11'
+VERSION = '2.0.0-alpha12'
 PANELS = {
     'journal': ('Journal', 1000, 850),
     'truck': ('Truck inventory', 460, 760),
@@ -170,18 +170,6 @@ class NativeWindowManager:
                         logging.exception('Could not close detached panel')
             threading.Thread(target=close_children, daemon=True).start()
 
-    def resize_dock(self, side, delta):
-        if side not in ('truck','activity','journal') or type(delta) is not int or not -1360<=delta<=1360:
-            raise ValueError('Invalid dock resize.')
-        window=self._window('main')
-        if window is None or not delta:
-            return
-        width=max(800,min(4500,window.width+delta))
-        # Pin the opposite edge: widening the truck extends left, widening
-        # activity extends right. WebView2/WinForms handles OS bounds.
-        fix=self.webview.window.FixPoint.NORTH | (self.webview.window.FixPoint.EAST if side=='truck' else self.webview.window.FixPoint.WEST)
-        window.resize(width,window.height,fix_point=fix)
-
     def save_yaml(self, role, document):
         # Validate again even when the renderer already generated its preview.
         yaml_text=dump_yaml(document)
@@ -243,12 +231,6 @@ class WindowBridge:
             raise ValueError('Focus panels from the main window.')
         self._manager.focus_panel(role)
         return self.panels()
-
-    def resize_dock(self, side, delta):
-        if self._role!='main':
-            raise ValueError('Resize docks from the main window.')
-        self._manager.resize_dock(side,delta)
-        return True
 
     def save_yaml(self, document):
         if self._role!='main':

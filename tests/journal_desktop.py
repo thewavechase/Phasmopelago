@@ -57,12 +57,7 @@ def test_backend():
             truck=manager._window('truck')
             assert token in truck.kw['url'] and 'panel=truck' in truck.kw['url']
             assert truck.kw['js_api'].panels()==['truck']
-            bridge.resize_dock('truck',55)
-            assert main.width==1555 and main.fix_point & FixPoint.EAST
-            bridge.resize_dock('activity',20)
-            assert main.width==1575 and main.fix_point & FixPoint.WEST
-            bridge.resize_dock('journal',100)
-            assert main.width==1675 and main.fix_point & FixPoint.WEST
+            assert not hasattr(bridge,'resize_dock') and main.width==1500
             assert bridge.dock_panel('truck')==[] and truck.closed
             for bad in ('https://example.com',None,'main'):
                 try:bridge.open_panel(bad)
@@ -114,4 +109,4 @@ async def test_release():
 if __name__=='__main__':
     test_backend()
     asyncio.run(test_release())
-    print('PASS: shared native backend, URL isolation, panel life cycle, outward resize, native YAML dialogs, victory release permissions and demo release.')
+    print('PASS: shared native backend, URL isolation, panel life cycle, fixed native window geometry, native YAML dialogs, victory release permissions and demo release.')

@@ -85,6 +85,8 @@ def start_http(journal, loop, preferences_path=None):
                         await journal.perform('check',data.get('id'))
                     elif path=='/api/buy':
                         await journal.perform('buy',data.get('id'))
+                    elif path=='/api/chat':
+                        await journal.say(data.get('text'))
                     elif path=='/api/hint':
                         await journal.request_hint(data.get('item'))
                     elif path=='/api/goal':
@@ -114,7 +116,7 @@ def start_http(journal, loop, preferences_path=None):
 async def main_async(open_browser=True):
     journal=Journal()
     server,url=start_http(journal,asyncio.get_running_loop())
-    print('Phasmopelago Journal 2.0 Alpha 11\n'+url+'\nPress Ctrl+C to close.',flush=True)
+    print('Phasmopelago Journal 2.0 Alpha 12\n'+url+'\nPress Ctrl+C to close.',flush=True)
     if open_browser:
         await asyncio.to_thread(webbrowser.open,url)
     try:

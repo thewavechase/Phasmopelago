@@ -12,19 +12,21 @@ DEFAULTS = {
     'show_truck_inventory': True,
     'hide_starter_equipment': False,
     'dark_mode': False,
-    'truck_width': 310,
-    'activity_width': 330,
-    'journal_width': 0,  # 0 = automatic
-    'truck_icon_size': 40,
+    'truck_share': 215,
+    'journal_share': 555,
+    'activity_share': 230,
+    'truck_icon_size': 72,
+    'activity_black': False,
+    'activity_font_size': 15,
 }
 
 def valid_preference(key, value):
     if key not in DEFAULTS:
         return False
-    if key in ('truck_width', 'activity_width'):
-        return type(value) is int and 220 <= value <= 650
-    if key == 'journal_width':
-        return type(value) is int and (value == 0 or 440 <= value <= 1800)
+    if key in ('truck_share', 'journal_share', 'activity_share'):
+        return type(value) is int and 1 <= value <= 1000
+    if key == 'activity_font_size':
+        return type(value) is int and 12 <= value <= 24
     if key == 'truck_icon_size':
         return type(value) is int and 24 <= value <= 80
     return type(value) is bool
@@ -48,7 +50,13 @@ class Preferences:
             raw = {}
         if not isinstance(raw, dict):
             raw = {}
-        return {k: raw[k] if valid_preference(k, raw.get(k)) else v for k, v in DEFAULTS.items()}
+        if 'truck_share' not in raw and raw.get('truck_icon_size') == 40:
+            raw['truck_icon_size'] = DEFAULTS['truck_icon_size']
+        values={k: raw[k] if valid_preference(k, raw.get(k)) else v for k, v in DEFAULTS.items()}
+        layout_keys=('truck_share','journal_share','activity_share')
+        if sum(values[k] for k in layout_keys)!=1000:
+            values.update({k: DEFAULTS[k] for k in layout_keys})
+        return values
 
     def get(self):
         with self.lock:
@@ -61,6 +69,8 @@ class Preferences:
             raise ValueError('Unknown preference or invalid value.')
         with self.lock:
             saved = {**self._load(), **data}
+            if sum(saved[k] for k in ('truck_share','journal_share','activity_share'))!=1000:
+                raise ValueError('Layout proportions must total 1000.')
             self._write(self.path, json.dumps(saved, indent=2) + '\n')
             return saved
 

@@ -99,6 +99,36 @@ def self_test(desktop):
                         time.sleep(.2)
                     else:
                         raise RuntimeError('Truck image or inventory icons did not render: '+str(truck))
+                    # Validate real WebView2 grid bounds and the independent activity settings.
+                    native_width=window.width
+                    layout=window.evaluate_js("""(() => {
+                      const w=document.querySelector('#workspace'),t=document.querySelector('#truck-inventory'),
+                        j=document.querySelector('#main-content'),a=document.querySelector('#activity-dock');
+                      const rect=e=>e.getBoundingClientRect();
+                      const before={truck:rect(t).width,journal:rect(j).width,activity:rect(a).width,viewport:innerWidth};
+                      if(innerWidth>740){
+                        resizeDivider('truck',24);
+                        const after={truck:rect(t).width,journal:rect(j).width,activity:rect(a).width,viewport:innerWidth};
+                        if(!(after.truck>before.truck+5&&after.journal<before.journal-5&&Math.abs(after.activity-before.activity)<3))
+                          throw Error('Resizing the left divider did not redistribute space: '+JSON.stringify({before,after}));
+                        Object.assign(preferences,LAYOUT_DEFAULTS);resizeLayout();
+                      }
+                      const result={before,windowFit:rect(w).right<=document.documentElement.clientWidth+1,
+                        noOverflow:document.documentElement.scrollWidth<=innerWidth+1,
+                        tabs:[...document.querySelectorAll('.nav')].every(e=>rect(e).width>0&&rect(e).right<=innerWidth),
+                        checksAdjacent:rect(document.querySelector('.discoveries-grid').children[1]).left>rect(document.querySelector('.discoveries-grid').children[0]).left,
+                        iconDefault:preferences.truck_icon_size,chatDisabled:document.querySelector('#activity-message').disabled};
+                      preferences.activity_black=true;preferences.activity_font_size=19;applyPreferences();
+                      result.logColor=getComputedStyle(a).backgroundColor;
+                      result.logFont=getComputedStyle(document.querySelector('.activity-row')).fontSize;
+                      preferences.activity_black=false;preferences.activity_font_size=15;applyPreferences();
+                      return result;
+                    })()""")
+                    assert window.width==native_width,'Dock resizing changed native window dimensions'
+                    assert layout['windowFit'] and layout['noOverflow'] and layout['tabs'],layout
+                    assert layout['checksAdjacent'] and layout['iconDefault']==72 and layout['chatDisabled'],layout
+                    assert layout['logColor']=='rgb(0, 0, 0)' and layout['logFont']=='19px',layout
+                    logging.info('Viewport layout and console verified: %s',layout)
                     logo=window.evaluate_js("Boolean(document.querySelector('.brand-icon')?.complete && document.querySelector('.brand-icon')?.naturalWidth)")
                     assert logo,'Phasmopelago emblem did not render'
                     # Test the styled confirmation rather than a system dialog.
