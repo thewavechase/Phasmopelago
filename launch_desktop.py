@@ -49,7 +49,7 @@ def self_test(desktop):
                 state=json.load(response)
             assert state['ready'] and state['mode']=='demo' and state['gear'] and state['maps']
             assert state['hint']['items']
-            for asset in ('','app.js','style.css','art/maps.webp','art/phasmocoin.webp','art/equipment.webp'):
+            for asset in ('','app.js','style.css','art/maps.webp','art/phasmocoin.webp','art/equipment.webp','art/truck.webp'):
                 with urllib.request.urlopen(base+asset,timeout=10) as result:
                     assert result.status==200 and result.read(20)
             logging.info('Packaged backend and assets verified.')
@@ -83,11 +83,23 @@ def self_test(desktop):
                         raise RuntimeError('Native JS bridge round trip failed.')
                     deadline=time.monotonic()+15
                     while time.monotonic()<deadline:
-                        if window.evaluate_js("Boolean(document.querySelector('.truck-image')?.naturalWidth > 0 && document.querySelector('.truck-image')?.getBoundingClientRect().height > 100 && document.querySelector('.truck-item')?.getBoundingClientRect().height > 5)"):
+                        # Narrow desktop viewports use an expandable dock.
+                        # Exercise its real expansion button instead of treating
+                        # deliberately collapsed mobile layout as a load failure.
+                        window.evaluate_js("""(() => {
+                          const body=document.querySelector('#truck-body'), toggle=document.querySelector('#truck-toggle');
+                          if(body&&toggle&&getComputedStyle(body).display==='none'&&getComputedStyle(toggle).display!=='none'&&toggle.getAttribute('aria-expanded')!=='true')toggle.click();
+                        })()""")
+                        truck=window.evaluate_js("""(() => {
+                          const image=document.querySelector('.truck-image'), item=document.querySelector('.truck-item'), body=document.querySelector('#truck-body');
+                          return {viewport:innerWidth, src:image?.getAttribute('src'), naturalWidth:image?.naturalWidth, imageHeight:image?.getBoundingClientRect().height, itemHeight:item?.getBoundingClientRect().height, itemCount:document.querySelectorAll('.truck-item').length, display:body&&getComputedStyle(body).display};
+                        })()""")
+                        if truck and truck.get('naturalWidth',0)>0 and truck.get('imageHeight',0)>100 and (truck.get('itemHeight') or 0)>5:
                             break
                         time.sleep(.2)
                     else:
-                        raise RuntimeError('Truck image or inventory icons did not render.')
+                        raise RuntimeError('Truck image or inventory icons did not render: '+str(truck))
+                    logging.info('Rendered truck details: %s',truck)
                     logging.info('Native Journal window, JS bridge and visible truck inventory verified.')
                     verified.append(True)
                 except Exception as exc:
