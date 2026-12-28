@@ -10,8 +10,8 @@
 
 **[Phasmopelago v2.0.2 release](https://github.com/thewavechase/Phasmopelago/releases/tag/v2.0.2)**
 
-- **[Phasmopelago Journal — Windows x64 (recommended)](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.2/Phasmopelago_Journal_v2.0.2_Windows_x64.zip)** — portable companion app, no Python installation required.
-- **[phasmophobia_manual.apworld](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.2/phasmophobia_manual.apworld)** — Archipelago world for generating seeds.
+- **[Phasmopelago Journal — Windows x64 (recommended)](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.2/Phasmopelago_Journal_v2.0.2_Windows_x64.zip)** — portable companion app.
+- **[phasmophobia_manual.apworld](https://github.com/thewavechase/Phasmopelago/releases/download/v2.0.2/phasmophobia_manual.apworld)** — Archipelago world for generating seeds. REQUIRED FOR APP AND TEXT CLIENT
 - [Example player YAML](./Phasmophobia_Manual.yaml?raw=true) — optional; the Journal includes an options editor.
 - [Full rules and gameplay guide](./RULES.md) · [Changelog](./CHANGELOG.md) · [Journal guide and developer notes](./JOURNAL_PREVIEW.md).
 
@@ -19,7 +19,7 @@
 
 ## Installation
 
-**Recommended: use Phasmopelago Journal** to manage your entire Phasmophobia Archipelago run. The standalone Windows app includes the checklist, inventory, shop, activity log and YAML editor — no separate Manual client or Python installation is needed.
+**Recommended: use Phasmopelago Journal** to manage your entire Phasmophobia Archipelago run. The standalone Windows app includes the checklist, inventory, shop, activity log and YAML editor — no separate Manual client is needed.
 
 1. Install [Archipelago](https://archipelago.gg/) on your computer.
 2. Download the APWorld above. In the Archipelago Launcher choose **Install APWorld**, select the file, and restart the launcher. Or put it in the installation's `custom_worlds` folder. Keep the exact filename `phasmophobia_manual.apworld`.
@@ -125,7 +125,8 @@ For source builds and testing, see the [development guide](./DEVELOPMENT.md).
 
 ## Credits and license
 
-- **ChatGPT (OpenAI)** — AI assistance with APWorld implementation, logic, configuration, debugging, and documentation.
+AI DISCLAIMER: CHATGPT SOL 6.2 CODED EVERYTHING I MERELY ASKED IT TO ADD ALL THE OPTIONS AND CHANGE THE VISUAL DESIGN OF THE PHASMOPELAGO JOURNAL. and I made the logo in paint -wavechase
+
 - **[Manual for Archipelago](https://github.com/ManualForArchipelago/Manual)** — original MIT-licensed APWorld template and Manual client; thanks to Fuzzy and all Manual contributors.
 - **[Archipelago](https://github.com/ArchipelagoMW/Archipelago)** — multiworld randomizer framework.
 - **Kinetic Games** — developer of Phasmophobia.
