@@ -2,6 +2,7 @@ name: APWorld validation
 
 on:
   push:
+    branches-ignore: [phasmopelago-desktop-preview]
   pull_request:
   workflow_dispatch:
     inputs:

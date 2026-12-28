@@ -1,0 +1,30 @@
+name: Phasmopelago desktop preview
+on:
+  push:
+    branches:
+      - phasmopelago-desktop-preview
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements-desktop.txt
+      - run: python -m tests.journal
+      - run: python -m tests.journal_demo
+      - run: python -m tests.journal_desktop
+      - run: python -m scripts.protocol_ids
+      - run: python build_desktop.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phasmopelago-Journal-Windows-x64
+          path: dist/Phasmopelago_Journal_v2.0.0-alpha7_Windows_x64.zip
+          compression-level: 0
+          if-no-files-found: error

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phasmopelago Journal · 2.0 Alpha 7</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="header-inner">
+    <div class="wordmark" aria-label="Phasmopelago Journal"><span class="brand-icon" aria-hidden="true">✦</span><div><b>PHASMO<span class="mint">PELAGO</span></b><small>JOURNAL</small></div></div>
+    <nav class="tabs" aria-label="Main navigation">
+      <button data-page="journal" class="nav active">Journal</button>
+      <button data-page="shop" class="nav">Shop <span id="shop-badge" class="nav-count">–</span></button>
+      <button data-page="yaml" class="nav"><span aria-hidden="true">☷</span> YAML Editor</button>
+      <button data-page="settings" class="nav"><span aria-hidden="true">⚙</span> Settings</button>
+    </nav>
+    <div class="top-right"><button id="connection-status" class="connection-status" data-action="connection" aria-label="Manage connection"><i></i><span id="connection-label">Not connected</span></button></div>
+  </div>
+</header>
+<div id="detached-controls" class="detached-controls" hidden></div>
+<div id="popup-heading" class="popup-heading" hidden><h1 id="popup-title"></h1><button class="secondary" data-action="dock-panel">Dock back</button></div>
+<div class="workspace" id="workspace">
+<aside id="truck-inventory" class="truck-dock" aria-label="Persistent truck inventory">
+  <div class="truck-dock-head"><h2>Truck inventory</h2><button class="panel-pop" title="Pop out truck inventory" aria-label="Pop out truck inventory" data-action="pop:truck">↗</button><button id="truck-toggle" class="subtle activity-toggle" data-action="toggle-truck" aria-expanded="false" aria-controls="truck-body">Expand</button></div>
+  <div id="truck-summary" class="truck-summary">Waiting for connection</div>
+  <div class="truck-body" id="truck-body">
+    <div class="truck-vehicle">
+      <img src="/art/truck.png" alt="" class="truck-image">
+      <div id="truck-cargo" class="truck-cargo" aria-label="Unlocked equipment"><span class="truck-empty">Connect to load equipment</span></div>
+    </div>
+  </div>
+  <button class="secondary truck-equipment-link" data-action="remaining" aria-expanded="false" aria-controls="remaining-panel">Remaining Equipment</button>
+<div class="resize-handle resize-truck" data-resize="truck" role="separator" tabindex="0" aria-label="Resize truck and journal" aria-orientation="vertical"></div>
+</aside>
+<main id="main-content" tabindex="-1"><div id="page"><div class="empty">Opening your journal…</div></div></main>
+<aside class="activity-dock" id="activity-dock" aria-label="Persistent activity log">
+  <div class="activity-dock-head">
+    <h2>Activity log</h2><button class="panel-pop" title="Pop out activity log" aria-label="Pop out activity log" data-action="pop:activity">↗</button><button id="activity-toggle" data-action="toggle-activity" class="subtle activity-toggle" aria-expanded="false" aria-controls="activity-body">Expand</button>
+  </div>
+  <div id="activity-status" class="activity-status">Waiting for connection</div>
+  <div class="activity-filters" aria-label="Activity filter"><button class="filter active" data-activity="all" aria-pressed="true">All Players</button><button class="filter" data-activity="mine" aria-pressed="false">My Activity</button></div>
+  <div id="activity-body" class="activity-dock-body" tabindex="0" role="log" aria-label="Recent Archipelago activity" aria-live="polite"><div class="activity-row">No activity yet.</div></div>
+<div class="resize-handle resize-activity" data-resize="activity" role="separator" tabindex="0" aria-label="Resize activity log and journal" aria-orientation="vertical"></div>
+</aside>
+</div>
+<footer class="footer"><span>Phasmopelago · Phasmophobia Archipelago</span><span>2.0 Alpha 7</span></footer>
+</div>
+<aside id="remaining-panel" class="remaining-panel" aria-label="Remaining equipment and difficulties" hidden><div class="remaining-head"><h2>Remaining Equipment</h2><button class="panel-pop" data-action="close-remaining" aria-label="Close remaining equipment">×</button></div><div id="remaining-content"></div></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
