@@ -118,7 +118,6 @@ Use each cursed possession at least once on any unlocked map: Haunted Mirror, Mu
 - The starter evidence gear is available in the default mode. Optional gear becomes available when its item is received.
 - Check off locations only after completing the relevant action or confirming the contract results. Wins require correct identification and survival on the selected difficulty, plus the Perfect Investigation bonus on the same contract when required.
 - Phasmocoin can be spent in the Journal shop, and Phasmophobia's own account level, money and equipment tiers still apply.
-- DeathLink is not offered.
 
 See [RULES.md](./RULES.md) for the complete rules.
 
@@ -126,8 +125,7 @@ For source builds and testing, see the [development guide](./DEVELOPMENT.md).
 
 ## Credits and license
 
-- **thewavechase** — Phasmophobia Manual design, configuration and player testing.
-- **ChatGPT (OpenAI)** — AI assistance with APWorld implementation, logic, configuration, debugging, and documentation. The project was directed and playtested by thewavechase.
+- **ChatGPT (OpenAI)** — AI assistance with APWorld implementation, logic, configuration, debugging, and documentation.
 - **[Manual for Archipelago](https://github.com/ManualForArchipelago/Manual)** — original MIT-licensed APWorld template and Manual client; thanks to Fuzzy and all Manual contributors.
 - **[Archipelago](https://github.com/ArchipelagoMW/Archipelago)** — multiworld randomizer framework.
 - **Kinetic Games** — developer of Phasmophobia.
